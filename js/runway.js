@@ -277,7 +277,22 @@ const RUNWAY = (() => {
     .rw-wsub{font-size:11px;color:var(--mute);margin-top:2px}
     .rw-tdur{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--mute);margin-left:6px;white-space:nowrap}
     @media (max-width:560px){.rw-kv.rw-wk{grid-template-columns:repeat(2,1fr)}}
-    .rw-traj{width:100%;height:auto;display:block}
+    .rw-traj{max-width:100%;height:auto;display:block;margin:0 auto;touch-action:pan-y;cursor:crosshair}
+    .rw-trbox{position:relative}
+    .rw-traj .rw-cross,.rw-traj .rw-hdot{opacity:0;transition:opacity .12s}
+    .rw-traj.draw .act{stroke-dasharray:1;stroke-dashoffset:1;animation:rwDraw 1.1s cubic-bezier(.3,.7,.3,1) forwards}
+    .rw-traj.draw .rw-step{opacity:0;animation:rwFade .3s ease-out .9s forwards}
+    .rw-traj.draw .proj,.rw-traj.draw .rw-ring{opacity:0;animation:rwFade .5s ease-out 1s forwards}
+    .rw-traj .rw-ring{transform-box:fill-box;transform-origin:center;animation:rwPulse 2.2s ease-out infinite}
+    .rw-traj.draw .rw-ring{animation:rwFade .5s ease-out 1s forwards,rwPulse 2.2s ease-out 1.5s infinite}
+    .rw-traj .rw-step.fresh{transform-box:fill-box;transform-origin:center;animation:rwBurst .9s ease-out 1.1s both}
+    @keyframes rwDraw{to{stroke-dashoffset:0}}
+    @keyframes rwFade{to{opacity:1}}
+    @keyframes rwPulse{0%{transform:scale(1);opacity:.8}100%{transform:scale(3.2);opacity:0}}
+    @keyframes rwBurst{0%{transform:scale(1)}40%{transform:scale(2.6);stroke-width:2.5}100%{transform:scale(1)}}
+    .rw-tip{position:absolute;pointer-events:none;opacity:0;transition:opacity .12s;background:#15151B;border:1px solid #2A2A34;border-radius:8px;padding:7px 10px;font-family:'JetBrains Mono',monospace;font-size:11px;line-height:1.55;color:#C9C9D1;white-space:nowrap;transform:translate(-50%,-100%);z-index:5}
+    .rw-tip b{color:var(--paper);font-weight:500} .rw-tip i{font-style:normal;color:var(--lime)} .rw-tip .am{color:#FFB020}
+    .rw-trhint{font-family:'JetBrains Mono',monospace;font-size:10px;color:#4A4A55;text-align:center;margin-top:4px}
     .rw-traj .tx{font-family:'JetBrains Mono',monospace;font-size:10px;fill:#7A7A88}
     .rw-trhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
     .rw-trseg{display:flex;border:1px solid #26262F;border-radius:999px;overflow:hidden}
@@ -302,13 +317,18 @@ const RUNWAY = (() => {
     .rw-stall{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;padding:7px 0;border-top:1px solid var(--line2);font-size:12.5px}
     .rw-stall b{font-family:'JetBrains Mono',monospace;color:#FFB020;font-size:11px;white-space:nowrap}
     .rw-tasks li.on .rw-tmeta{text-decoration:none}
-    .rw-pc{display:inline-flex;align-items:center;gap:7px;margin-top:6px;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--mute)}
+    .rw-pc{display:flex;width:fit-content;align-items:center;gap:7px;margin-top:7px;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--mute)}
     .rw-pc b{color:var(--violet);font-size:12px}
     .rw-pc button{font:inherit;font-size:11px;border:1px solid #26262F;background:transparent;color:var(--mute);border-radius:6px;padding:3px 8px;cursor:pointer}
     .rw-pc button.add{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 45%,transparent)}
     .rw-pc button:disabled{opacity:.35;cursor:default}
     .rw-tasks li.on .rw-pc{text-decoration:none}
     .rw-mk{position:absolute;top:0;bottom:0;width:2px;background:#FFB020}
+    .rw-egg{text-align:center;margin:34px 0 8px}
+    .rw-egg button{font-size:13px;color:#2E2E38;background:transparent;border:0;cursor:pointer;padding:6px 10px}
+    .rw-egg button:hover{color:var(--mute)}
+    .rw-eggt{font-family:'JetBrains Mono',monospace;font-size:11px;line-height:1.7;color:var(--mute);max-width:420px;margin:6px auto 0}
+    .rw-eggt b{color:#FFB020;font-weight:400}
     .rw-kv .c .k{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
     .rw-kv .c .v{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;color:var(--paper);margin-top:3px}
     .rw-mrow{margin:12px 0}
@@ -596,10 +616,11 @@ const RUNWAY = (() => {
     const fin = SESSIONS.map(d => ({n:d.n, t:(m[KEY(d.n)]||{}).t1})).filter(x => x.t).sort((a,b)=>a.t-b.t);
     const st = prefs().startedAt ? +new Date(prefs().startedAt + "T00:00:00") : null;
     const out = []; let prev = fin.length ? Math.min(st || fin[0].t, (m[KEY(fin[0].n)]||{}).t0 || fin[0].t) : st;
+    if (prev != null) prev = Math.max(prev, freshMs());
     const push = (a, b, n) => { const days = calDays(a, b) - 1; if (days < 3) return;
       const cand = DT.filter(x => x.n === n && x.cause).sort((p,q) => q.span - p.span)[0] || DT.filter(x => x.n === n).sort((p,q) => q.span - p.span)[0];
       out.push({a, b, days, n, cul: cand || null, open: b === now}); };
-    fin.forEach(f => { if (prev) push(prev, f.t, f.n); prev = f.t; });
+    fin.forEach(f => { if (f.t < freshMs()) { return; } if (prev) push(prev, f.t, f.n); prev = f.t; });
     if (prev) push(prev, now, current());
     return out;
   }
@@ -1367,6 +1388,9 @@ const RUNWAY = (() => {
      from today to the goal, hidden until asked for.                         */
   let liveIv = null;
   const APPLY_FROM = 16;            // v27: daily applications start at session 16
+  const FRESH_DEFAULT = "2026-12-01";      // v27: the clean slate
+  const freshMs = () => +new Date((prefs().fresh || FRESH_DEFAULT) + "T00:00:00");
+  let eggOpen = false, trajSeen = false, trajLastC = null;
   let trajNeed = false, trajMode = "sdet";
   function goalDate() { const g = prefs().goal || "2027-01-31"; return new Date(g + "T23:59:00"); }
   function trajectoryHTML() {
@@ -1382,14 +1406,15 @@ const RUNWAY = (() => {
     const probDone = cumAll().problems, probT = trajMode === "full" ? NC_TOTAL : NC_CORE;
     const probNeed = Math.max(0, (probT - probDone) / wksLeft);
     const st = prefs().startedAt ? +new Date(prefs().startedAt + "T00:00:00") : now;
-    const x0 = Math.min(t1s[0] || now, st, now - 14*DAY);
+    const x0 = freshMs(), before = t1s.filter(t => t < x0).length;
     const x1 = Math.max(goal + 7*DAY, Math.min(eta || goal, goal + 120*DAY) + 5*DAY);
-    const W = 360, H = 210, L = 26, R = 8, Tp = 10, B = 22;
+    const cw = (($("#rw-root")||{}).clientWidth || 360) - 70;
+    const W = Math.max(300, Math.min(880, cw)), H = W > 600 ? 250 : 210, L = 28, R = 10, Tp = 12, B = 24;
     const X = t => L + (t - x0) / (x1 - x0) * (W - L - R), Y = v => Tp + (1 - v / T) * (H - Tp - B);
-    let act = `M${X(x0).toFixed(1)},${Y(0).toFixed(1)}`, k = 0;
-    t1s.forEach(t => { act += ` H${X(t).toFixed(1)} V${Y(++k).toFixed(1)}`; }); act += ` H${X(now).toFixed(1)}`;
+    let act = `M${X(x0).toFixed(1)},${Y(before).toFixed(1)}`, k = before;
+    t1s.filter(t => t >= x0).forEach(t => { act += ` H${X(t).toFixed(1)} V${Y(++k).toFixed(1)}`; }); act += ` H${X(now).toFixed(1)}`;
     const pe = eta ? Math.min(eta, x1) : x1, pv = eta ? (eta <= x1 ? T : c + pace * (x1 - now) / WK) : c;
-    const proj = pace > 0 ? `<path d="M${X(now)},${Y(c)} L${X(pe)},${Y(Math.min(T,pv))}" stroke="#9A9AA6" stroke-width="2" stroke-dasharray="5 5" fill="none"/>` : "";
+    const proj = pace > 0 ? `<path class="proj" d="M${X(now)},${Y(c)} L${X(pe)},${Y(Math.min(T,pv))}" stroke="#9A9AA6" stroke-width="2" stroke-dasharray="5 5" fill="none"/>` : "";
     const needL = trajNeed ? `<path d="M${X(now)},${Y(c)} L${X(goal)},${Y(T)}" stroke="#FFB020" stroke-width="2.5" stroke-dasharray="2 4" stroke-linecap="round" fill="none"/>
       <circle cx="${X(goal)}" cy="${Y(T)}" r="4" fill="#FFB020"/>` : "";
     const ticks = []; const d0 = new Date(x0); d0.setDate(1); d0.setHours(0,0,0,0);
@@ -1398,23 +1423,35 @@ const RUNWAY = (() => {
     const ys = [0, Math.round(T/2), T].map(v => `<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1D1D24"/><text x="${L-6}" y="${Y(v)+4}" class="tx" text-anchor="end">${v}</text>`).join("");
     const fd = t => new Date(t).toLocaleDateString(undefined,{day:"numeric", month:"short"});
     const stalls = stallsOf();
+    const steps = []; { let kk = before; SESSIONS.filter(d => comp(d.n) >= 0.999 && (trajMode === "full" || roleOf(d).k !== "d"))
+      .map(d => ({n:d.n, t:(m[KEY(d.n)]||{}).t1 || now})).filter(z => z.t >= x0).sort((a,b) => a.t - b.t)
+      .forEach(z => steps.push({n:z.n, t:z.t, k:++kk, lab:labelOf(z.n,"main"), min:(infer().per[z.n]||{}).tot || mins(z.n) || 0})); }
+    const drawIn = !trajSeen || (trajLastC != null && c !== trajLastC), freshStep = trajLastC != null && c > trajLastC;
+    trajSeen = true; trajLastC = c;
+    const TD = encodeURIComponent(JSON.stringify({x0, x1, W, H, L, R, Tp, B, T, now, c, before, pace, goal, need: trajNeed ? need : 0, steps,
+      stalls: stalls.map(z => ({a:z.a, b:z.b, days:z.days, n:z.n, lab:z.cul ? z.cul.lab : "", cause:z.cul ? z.cul.cause : null}))}));
     const stallBands = stalls.filter(z => z.b >= x0).map(z => `<rect x="${X(Math.max(z.a,x0))}" y="${Tp}" width="${Math.max(2, X(z.b)-X(Math.max(z.a,x0)))}" height="${H-Tp-B}" fill="#FFB020" opacity=".12"/>
       <text x="${(X(Math.max(z.a,x0))+X(z.b))/2}" y="${Tp+11}" class="tx" text-anchor="middle" style="fill:#FFB020">${z.days}d</text>`).join("");
     const stallList = stalls.slice().sort((a,b)=>b.days-a.days).slice(0,3).map(z => `<div class="rw-stall"><b>${z.days}d flat</b><span>${fd(z.a)} \u2192 ${z.open?"now":fd(z.b)} \u00b7 S${z.n}${z.cul?` \u2014 ${esc(z.cul.lab)}${z.cul.cause?` <span class="rw-cz" style="--cc:${CAUSE[z.cul.cause].c}">${z.cul.cause}</span>`:""}`:""}</span></div>`).join("");
     const onTrack = eta && eta <= goal;
-    const svg = `<svg viewBox="0 0 ${W} ${H}" class="rw-traj" role="img" aria-label="Sessions finished over time with projection">
+    const svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="rw-traj${drawIn?" draw":""}" data-traj="${TD}" role="img" aria-label="Sessions finished over time with projection">
       ${ys}${ticks.join("")}
       <line x1="${X(goal)}" x2="${X(goal)}" y1="${Tp}" y2="${H-B}" stroke="#22D3C5" stroke-dasharray="3 3"/>
       <text x="${X(goal)-4}" y="${H-B-6}" class="tx" text-anchor="end" style="fill:#22D3C5">goal ${fd(goal)}</text>
       ${stallBands}${proj}${needL}
-      <path d="${act}" stroke="#C8FF32" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
+      <path class="act" pathLength="1" d="${act}" stroke="#C8FF32" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
+      ${steps.map((z,i) => `<circle class="rw-step${freshStep && i===steps.length-1 ? " fresh" : ""}" cx="${X(z.t)}" cy="${Y(z.k)}" r="3" fill="#0A0A0C" stroke="#C8FF32" stroke-width="1.5"/>`).join("")}
+      <circle class="rw-ring" cx="${X(now)}" cy="${Y(c)}" r="4.5" fill="none" stroke="#C8FF32" stroke-width="1.5"/>
       <circle cx="${X(now)}" cy="${Y(c)}" r="4.5" fill="#C8FF32"/>
+      <line class="rw-cross" x1="0" x2="0" y1="${Tp}" y2="${H-B}" stroke="#F2F2F4" stroke-opacity=".35" stroke-dasharray="2 3"/>
+      <circle class="rw-hdot" cx="0" cy="0" r="5" fill="#0A0A0C" stroke="#F2F2F4" stroke-width="2"/>
       ${eta && eta <= x1 && pace > 0 ? `<circle cx="${X(eta)}" cy="${Y(T)}" r="3.5" fill="#9A9AA6"/>` : ""}</svg>`;
     const seg = (v,lab) => `<button type="button" data-tmode="${v}" class="${trajMode===v?"on":""}">${lab}</button>`;
     return `<div class="rw-card" style="margin-top:16px"><div class="rw-trhead"><h3 style="margin:0">Trajectory</h3>
         <div class="rw-trseg">${seg("sdet","SDET · "+SESSIONS.filter(d=>roleOf(d).k!=="d").length)}${seg("full","Full · "+LAST)}</div></div>
       <div class="rw-eyebrow" style="margin:6px 0 8px">Sessions finished over time · from your ticks</div>
-      ${svg}
+      <div class="rw-trbox">${svg}<div class="rw-tip"></div></div>
+      <div class="rw-trhint">Hover or slide along the line \u00b7 tap a step to open that session</div>
       <div class="rw-trleg"><span><i style="background:#C8FF32"></i>done ${c}/${T}</span>
         <span><i style="background:#9A9AA6"></i>at your pace${eta ? " → "+fd(eta) : " — finish 1 session to see"}</span>
         <span><i style="background:#22D3C5"></i>goal</span>${stalls.length?`<span><i style="background:#FFB02055;height:8px"></i>flat 3+ days</span>`:""}${trajNeed?`<span><i style="background:#FFB020"></i>what it takes</span>`:""}</div>
@@ -1431,6 +1468,13 @@ const RUNWAY = (() => {
   }
 
   let dragSort = "days";
+  function eggHTML() {
+    const st = prefs().startedAt ? +new Date(prefs().startedAt + "T00:00:00") : null, f = freshMs();
+    if (!st || st >= f) return "";
+    const days = calDays(st, f) - 1, fd = t => new Date(t).toLocaleDateString(undefined,{day:"numeric", month:"short"});
+    return `<div class="rw-egg"><button type="button" data-egg aria-label="A note">✦</button>
+      ${eggOpen ? `<div class="rw-eggt"><b>${days} days.</b> ${fd(st)} → ${fd(f)}, the runway stood still.<br>Forgiven, not forgotten. The plan was never the problem — starting was.</div>` : ""}</div>`;
+  }
   function dragHTML() {
     const all = dragTasks(), slow = all.filter(x => x.cause);
     const list = (dragSort === "days" ? all.filter(x => x.cause).sort((a,b) => b.span - a.span || (b.active||0) - (a.active||0))
@@ -1554,7 +1598,7 @@ const RUNWAY = (() => {
     if (view==="today") panel=spineHTML()+peekHTML()+todayHTML();
     else if (view==="timeline") panel=timelineHTML();
     else if (view==="rollups") panel=rollupsHTML();
-    else panel=dashHTML();
+    else panel=dashHTML()+eggHTML();
 
     root.innerHTML = `<div class="rw-wrap">
       <div class="rw-subnav">
@@ -1594,6 +1638,34 @@ const RUNWAY = (() => {
       const r=rec(KEY(selected)); r.pa=r.pa||[];
       if (b.dataset.prob==="+") { r.pa.push(Date.now()); markStarted(); } else r.pa.pop();
       _inf=null; syncNow(r, `trackhawk: problems S${selected} = ${r.pa.length}`); render(); });
+    root.querySelectorAll("[data-traj]").forEach(svg => {
+      const D = JSON.parse(decodeURIComponent(svg.dataset.traj)), box = svg.parentNode, tip = box.querySelector(".rw-tip");
+      const cross = svg.querySelector(".rw-cross"), hd = svg.querySelector(".rw-hdot"), WK = 7*86400000;
+      const X = t => D.L + (t - D.x0) / (D.x1 - D.x0) * (D.W - D.L - D.R), Y = v => D.Tp + (1 - v / D.T) * (D.H - D.Tp - D.B);
+      const toT = x => D.x0 + (x - D.L) / (D.W - D.L - D.R) * (D.x1 - D.x0);
+      const fd = t => new Date(t).toLocaleDateString(undefined,{weekday:"short", day:"numeric", month:"short"});
+      const ux = ev => { const r = svg.getBoundingClientRect(); return Math.max(D.L, Math.min(D.W - D.R, (ev.clientX - r.left) * D.W / r.width)); };
+      const near = x => { let b = null; D.steps.forEach(z => { const dx = Math.abs(X(z.t) - x); if (dx < 9 && (!b || dx < b.dx)) b = {...z, dx}; }); return b; };
+      const show = ev => { let x = ux(ev), y, html; const t = toT(x), z = near(x);
+        if (z) { x = X(z.t); y = Y(z.k);
+          html = `<b>S${z.n} finished</b> · ${fd(z.t)}<br>${esc(z.lab).slice(0,46)}${z.min ? " · " + fmtM(z.min) : ""}<br><i>${z.k} / ${D.T} done</i>`; }
+        else if (t <= D.now) { const k = D.before + D.steps.filter(s => s.t <= t).length; y = Y(k);
+          const st = D.stalls.find(q => t >= q.a && t <= q.b);
+          html = `${fd(t)} · <i>${k} / ${D.T} done</i>` + (st ? `<br><span class="am">${st.days} days flat</span>${st.lab ? ` · S${st.n} ${esc(st.lab).slice(0,34)}${st.cause ? " (" + st.cause + ")" : ""}` : ""}` : ""); }
+        else { const v = Math.min(D.T, D.c + D.pace * (t - D.now) / WK); y = Y(v);
+          html = `${fd(t)}<br>${D.pace ? `at your pace ≈ <i>${Math.floor(v)} / ${D.T}</i>` : "finish a session to project"}`
+            + (D.need ? `<br><span class="am">what it takes: ${Math.min(D.T, Math.round(D.c + D.need * (t - D.now) / WK))} / ${D.T}</span>` : "")
+            + (Math.abs(t - D.goal) < 86400000 ? `<br><b>goal day</b>` : ""); }
+        cross.setAttribute("x1", x); cross.setAttribute("x2", x); hd.setAttribute("cx", x); hd.setAttribute("cy", y);
+        cross.style.opacity = 1; hd.style.opacity = 1;
+        const r = svg.getBoundingClientRect(), br = box.getBoundingClientRect(), px = r.left - br.left + x * r.width / D.W, py = r.top - br.top + y * r.height / D.H;
+        tip.innerHTML = html; tip.style.opacity = 1;
+        const half = tip.offsetWidth / 2; tip.style.left = Math.max(half, Math.min(br.width - half, px)) + "px"; tip.style.top = Math.max(tip.offsetHeight + 4, py - 12) + "px"; };
+      const hide = () => { tip.style.opacity = 0; cross.style.opacity = 0; hd.style.opacity = 0; };
+      svg.addEventListener("pointermove", show); svg.addEventListener("pointerdown", show); svg.addEventListener("pointerleave", hide);
+      svg.addEventListener("click", ev => { const z = near(ux(ev)); if (z) { selected = z.n; peeked = null; view = "today"; render(); window.scrollTo({top:0, behavior:"smooth"}); } });
+    });
+    root.querySelectorAll("[data-egg]").forEach(b=>b.onclick=()=>{ eggOpen=!eggOpen; render(); });
     root.querySelectorAll("[data-dsort]").forEach(b=>b.onclick=()=>{ dragSort=b.dataset.dsort; render(); });
     if (liveIv) { clearInterval(liveIv); liveIv=null; }
     if (root.querySelector("[data-live]")) liveIv=setInterval(()=>root.querySelectorAll("[data-live]").forEach(el=>{
