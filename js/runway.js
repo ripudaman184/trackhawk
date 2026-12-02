@@ -271,6 +271,37 @@ const RUNWAY = (() => {
     .rw-rbody{padding:0 15px 16px;border-top:1px solid var(--line2)}
     .rw-kv{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
     .rw-kv .c{background:#0d0d12;border-radius:10px;padding:10px}
+    .rw-trow{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line2);font-size:13px}
+    .rw-trow .mn{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--paper)}
+    .rw-trow .nm{color:#C9C9D1}
+    .rw-wsub{font-size:11px;color:var(--mute);margin-top:2px}
+    .rw-tdur{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--mute);margin-left:6px;white-space:nowrap}
+    @media (max-width:560px){.rw-kv.rw-wk{grid-template-columns:repeat(2,1fr)}}
+    .rw-traj{width:100%;height:auto;display:block}
+    .rw-traj .tx{font-family:'JetBrains Mono',monospace;font-size:10px;fill:#7A7A88}
+    .rw-trhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+    .rw-trseg{display:flex;border:1px solid #26262F;border-radius:999px;overflow:hidden}
+    .rw-trseg button{font:inherit;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--mute);background:transparent;border:0;padding:5px 11px;cursor:pointer}
+    .rw-trseg button.on{background:var(--paper);color:#0A0A0C}
+    .rw-trleg{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--mute)}
+    .rw-trleg i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+    .rw-trfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+    .rw-goal{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--mute);display:flex;align-items:center;gap:8px}
+    .rw-goal input{background:#0d0d12;border:1px solid #26262F;border-radius:8px;color:var(--paper);padding:5px 8px;font:inherit;color-scheme:dark}
+    .rw-trbtn{font:inherit;font-family:'JetBrains Mono',monospace;font-size:11px;color:#FFB020;background:transparent;border:1px solid #FFB02066;border-radius:999px;padding:6px 13px;cursor:pointer}
+    .rw-trbtn.on{background:#FFB020;color:#0A0A0C}
+    .rw-run{flex:none;margin-right:34px;width:30px;height:30px;border-radius:8px;border:1px solid #26262F;background:transparent;color:var(--mute);font-size:11px;cursor:pointer;align-self:center}
+    .rw-run.on{background:var(--lime);border-color:var(--lime);color:#0A0A0C}
+    .rw-tmeta{display:inline-block;width:100%;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--mute);margin-top:3px;text-decoration:none}
+    .rw-tmeta.live{color:var(--lime)} .rw-tmeta.slow{color:#FFB020}
+    .rw-drow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:start;padding:9px 0;border-top:1px solid var(--line2)}
+    .rw-dn{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--mute);padding-top:2px}
+    .rw-dl{font-size:13px;color:var(--paper)}
+    .rw-cz{font-family:'JetBrains Mono',monospace;font-size:10px;white-space:nowrap;color:var(--cc);border:1px solid color-mix(in srgb,var(--cc) 45%,transparent);background:color-mix(in srgb,var(--cc) 10%,transparent);border-radius:999px;padding:2px 8px}
+    .rw-czrow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+    .rw-stall{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;padding:7px 0;border-top:1px solid var(--line2);font-size:12.5px}
+    .rw-stall b{font-family:'JetBrains Mono',monospace;color:#FFB020;font-size:11px;white-space:nowrap}
+    .rw-tasks li.on .rw-tmeta{text-decoration:none}
     .rw-kv .c .k{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
     .rw-kv .c .v{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;color:var(--paper);margin-top:3px}
     .rw-mrow{margin:12px 0}
@@ -450,7 +481,7 @@ const RUNWAY = (() => {
     const m = studyMap();
     let r = m[key];
     if (!r) { r = {id:key, done:{}, tmin:{}, note:"", problems:null, applied:0}; m[key] = r; }
-    if (!r.done) r.done = {}; if (!r.tmin) r.tmin = {}; if (!r.defer) r.defer = {};
+    if (!r.done) r.done = {}; if (!r.tmin) r.tmin = {}; if (!r.defer) r.defer = {}; if (!r.at) r.at = {}; if (!r.seg) r.seg = {};
     if (!Array.isArray(r.iq)) r.iq = ["", ""];
     return r;
   }
@@ -462,9 +493,120 @@ const RUNWAY = (() => {
        span(n) — calendar days from first activity to completion. A session
                  done in one sitting spans 1; one picked at over a week
                  spans 8. This is drag, usually the more revealing figure.  */
+  /* ---- v26: time worked out from ticks ----------------------------------
+     Every tick is stamped (r.at[id]). Ticks less than 2h apart are one sitting;
+     a task's time is the gap since the tick before it (capped at 90 min). The
+     first tick of a sitting has no "before", so it gets a typical length for
+     its kind (marked ~). Old manual minutes still count where they're larger. */
+  const SIT_GAP = 120*60000, TASK_CAP = 90*60000;
+  const FIRST = {course:40, dsa:20, prep:15, job:10};
+  let _inf = null;
+  const catOfId = (n,id) => { const it = itemsFor(SESS[n]).find(i => i.id === id);
+    const c = it ? it.cat : "prep"; return (c === "spring" || c === "auto") ? "course" : c; };
+  const partOfDay = t => { const h = new Date(t).getHours();
+    return h < 12 ? "morning" : h < 17 ? "afternoon" : h < 21 ? "evening" : "night"; };
+  function infer() {
+    if (_inf) return _inf;
+    const ev = [], m = studyMap();
+    SESSIONS.forEach(d => { const r = m[KEY(d.n)]; if (!r || !r.at) return;
+      Object.keys(r.at).forEach(id => { if (r.done && r.done[id]) ev.push({n:d.n, id, t:+r.at[id], cat:catOfId(d.n,id)}); }); });
+    ev.sort((a,b) => a.t - b.t);
+    const per = {}, sits = []; let cur = null;
+    ev.forEach((e,i) => { const pv = ev[i-1]; let dur;
+      if (pv && e.t - pv.t <= SIT_GAP) { dur = Math.min(e.t - pv.t, TASK_CAP); e.est = false; }
+      else { dur = FIRST[e.cat]*60000; e.est = true; cur = {start:e.t - dur, end:e.t, mins:0, ns:new Set()}; sits.push(cur); }
+      e.min = Math.max(1, Math.round(dur/60000));
+      { const sgx = segsOf(m[KEY(e.n)], e.id); if (sgx.length) { e.min = Math.max(1, Math.round(segActive(sgx, Date.now())/60000)); e.est = false; } }
+      cur.end = e.t; cur.mins += e.min; cur.ns.add(e.n);
+      const x = per[e.n] || (per[e.n] = {tot:0, cat:{}, task:{}, est:{}, first:e.t, last:e.t});
+      x.tot += e.min; x.cat[e.cat] = (x.cat[e.cat]||0) + e.min; x.task[e.id] = e.min; if (e.est) x.est[e.id] = 1; x.last = e.t; });
+    return (_inf = {ev, per, sits});
+  }
+  /* ---- v26: start / pause / done ------------------------------------------
+     r.seg[key] = [[start, end|null], ...]. One task runs at a time; a segment
+     left open (app closed) counts at most 3h.                                */
+  const SEG_CAP = 3*3600000, DAYMS = 86400000;
+  const segsOf = (r,key) => (r && r.seg && r.seg[key]) || [];
+  const segActive = (sg, now) => sg.reduce((a,x) => a + Math.max(0, Math.min((x[1] || now) - x[0], SEG_CAP)), 0);
+  const dayStart = t => { const d = new Date(t); d.setHours(0,0,0,0); return +d; };
+  const calDays = (a,b) => Math.round((dayStart(b) - dayStart(a)) / DAYMS) + 1;
+  function findRunning() {
+    const m = studyMap();
+    for (const d of SESSIONS) { const r = m[KEY(d.n)]; if (!r || !r.seg) continue;
+      for (const k in r.seg) { const sg = r.seg[k]; if (sg.length && sg[sg.length-1][1] == null) return {n:d.n, key:k, s:sg[sg.length-1][0]}; } }
+    return null;
+  }
+  function closeRunning(now) {
+    const ru = findRunning(); if (!ru) return null;
+    const r = rec(KEY(ru.n)), last = r.seg[ru.key][r.seg[ru.key].length-1];
+    last[1] = Math.min(now, last[0] + SEG_CAP); return r;
+  }
+  function labelOf(n, key) {
+    const [a,b] = key.includes("#") ? key.split("#") : [n, key];
+    const it = itemsFor(SESS[+a]).find(i => i.id === b);
+    return it ? stripTag(it.label || "") : key;
+  }
+  function taskStats(n, key) {
+    const r = peek(KEY(n)), sg = segsOf(r, key), now = Date.now(), done = !!(r.done && r.done[key]);
+    const end = done ? ((r.at && r.at[key]) || null) : null, first = sg.length ? sg[0][0] : null;
+    return {sg, done, end, first, sittings: sg.length,
+      active: sg.length ? Math.round(segActive(sg, now)/60000) : null,
+      running: !!(sg.length && sg[sg.length-1][1] == null),
+      days: first ? calDays(first, end || now) : null};
+  }
+  function dragTasks() {
+    const out = [], m = studyMap(), now = Date.now(), I = infer();
+    SESSIONS.forEach(d => { const r = m[KEY(d.n)]; if (!r) return;
+      const keys = new Set([...Object.keys(r.seg || {}), ...Object.keys(r.at || {}).filter(k => r.done && r.done[k])]);
+      const acts = []; Object.keys(r.seg || {}).forEach(k => (r.seg[k]||[]).forEach(x => { acts.push([k,x[0]]); if (x[1]) acts.push([k,x[1]]); }));
+      Object.keys(r.at || {}).forEach(k => { if (r.done && r.done[k]) acts.push([k, +r.at[k]]); });
+      keys.forEach(key => { const st = taskStats(d.n, key);
+        /* put off = nothing in this session moved for 2+ days before you started it */
+        const prevAct = st.first ? Math.max(r.t0 || 0, ...acts.filter(a => a[0] !== key && a[1] < st.first).map(a => a[1])) : 0;
+        const first = st.first || (r.at && r.at[key]); if (!first) return;   // ticked-only: no start known
+        const end = st.done ? (st.end || now) : null;
+        out.push({n:d.n, key, lab:labelOf(d.n, key), cat:catOfId(d.n, key.split("#").pop()), first, end, done:st.done,
+          days: calDays(first, end || now), span: calDays(r.t0 || first, end || now), sittings: st.sittings,
+          active: st.active != null ? st.active : (((I.per[d.n] || {}).task || {})[key] || null),
+          late: (st.first && prevAct) ? calDays(prevAct, st.first) - 1 : 0}); });
+    });
+    const med = {}; ["course","dsa","prep","job"].forEach(c => { const v = out.filter(x => x.cat === c && x.active).map(x => x.active).sort((a,b)=>a-b);
+      med[c] = v.length ? v[Math.floor(v.length/2)] : null; });
+    out.forEach(x => { x.typ = med[x.cat]; x.cause = null; if (x.span < 2) return;
+      if (x.late >= 2) x.cause = "put off";
+      else if (x.days < 2) return;
+      else if (x.active && x.typ && x.active >= 1.6*x.typ && x.active >= 40) x.cause = "hard";
+      else if (x.sittings >= 3) x.cause = "interrupted";
+      else x.cause = "idle"; });
+    return out;
+  }
+  const CAUSE = {"hard":{c:"#FF2E9A",why:x=>`${x.typ?(x.active/x.typ).toFixed(1)+"×":"more than"} your usual for this kind of task`},
+    "interrupted":{c:"#A06BFF",why:x=>`worked on in ${x.sittings} sittings`},
+    "idle":{c:"#FFB020",why:x=>`${x.active?fmtM(x.active):"little"} of work spread over ${x.days} days`},
+    "put off":{c:"#22D3C5",why:x=>`nothing moved for ${x.late} day${x.late===1?"":"s"} before you started it`}};
+  function stallsOf() {
+    const m = studyMap(), now = Date.now(), DT = dragTasks();
+    const fin = SESSIONS.map(d => ({n:d.n, t:(m[KEY(d.n)]||{}).t1})).filter(x => x.t).sort((a,b)=>a.t-b.t);
+    const st = prefs().startedAt ? +new Date(prefs().startedAt + "T00:00:00") : null;
+    const out = []; let prev = fin.length ? Math.min(st || fin[0].t, (m[KEY(fin[0].n)]||{}).t0 || fin[0].t) : st;
+    const push = (a, b, n) => { const days = calDays(a, b) - 1; if (days < 3) return;
+      const cand = DT.filter(x => x.n === n && x.cause).sort((p,q) => q.span - p.span)[0] || DT.filter(x => x.n === n).sort((p,q) => q.span - p.span)[0];
+      out.push({a, b, days, n, cul: cand || null, open: b === now}); };
+    fin.forEach(f => { if (prev) push(prev, f.t, f.n); prev = f.t; });
+    if (prev) push(prev, now, current());
+    return out;
+  }
+
+  function weekStartD() { const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - ((d.getDay()+6)%7)); return d; }
+  function kanbanApplied(fromISO) {
+    const jobs = (TH.list ? TH.list("jobs") : Object.values((TH.S.data||{}).jobs || {})) || [];
+    return jobs.filter(j => j && !j.del && j.applied && (!fromISO || j.applied >= fromISO)).length;
+  }
   function mins(n) {
     const t = peek(KEY(n)).tmin || {};
-    return ["course","dsa","prep","job"].reduce((a,k) => a + (+t[k] || 0), 0);
+    const manual = ["course","dsa","prep","job"].reduce((a,k) => a + (+t[k] || 0), 0);
+    const auto = (infer().per[n] || {}).tot || 0;
+    return Math.max(manual, auto);
   }
   function span(n) {
     const r = peek(KEY(n));
@@ -716,7 +858,7 @@ const RUNWAY = (() => {
         if (doneEff(day.n,"main") && day.adv) day.adv.forEach(([k,v]) => ({sp})[k].add(v));
         if (doneEff(day.n,"dsa")  && day.dsaAdv) day.dsaAdv.forEach(v=>dsa.add(v));
         if (doneEff(day.n,"lc")   && day.lcChapter) lc.add(day.lcChapter);
-        problems += (st.problems!=null ? (+st.problems||0) : (doneEff(day.n,"lc")?1:0));
+        problems += (st.problems!=null ? (+st.problems||0) : (doneEff(day.n,"lc")?2:0));
         applied  += (st.applied!=null ? (+st.applied||0) : (doneEff(day.n,"apply")?2:0));
       } else {
         problems += (st.problems!=null ? (+st.problems||0) : 0);
@@ -740,12 +882,21 @@ const RUNWAY = (() => {
      Two further corrections over the first cut:
        - progress is counted in finished sessions, so there is no such thing
          as being "behind"; a slow week moves the projected finish date only. */
+  function recentPace() {
+    const m = studyMap(), now = Date.now(), since = now - 14*86400000;
+    const t1s = SESSIONS.map(d => (m[KEY(d.n)]||{}).t1).filter(Boolean).sort((a,b)=>a-b);
+    if (!t1s.length) return 0;
+    if (t1s[0] >= since) return t1s.length / Math.max(1, (now - t1s[0]) / (7*86400000));
+    return t1s.filter(t => t >= since).length / 2;
+  }
   function pace() {
     const done = doneCount(), left = LAST - done, days = daysSinceStart();
     const started = !!prefs().startedAt;
     /* rate is sessions per calendar week since you started — the only honest
        measure once the plan no longer assumes a session every weekday.      */
-    const rate = started && days ? done / (days / 7) : 0;
+    /* v26: pace = your recent rhythm (finishes in the last 2 weeks), not an average
+       dragged down by every quiet week since day one.                          */
+    const rate = recentPace() || (started && days ? done / (days / 7) : 0);
     const settled = done >= 3;
     let finish = null, weeksLeft = null;
     if (settled && rate > 0.05) {
@@ -867,7 +1018,8 @@ const RUNWAY = (() => {
         data-tog="${it.key}" draggable="true" data-drag="${it.key}">
         <span class="rw-flag" style="${it.cat?"background:"+CAT[it.cat]:""}"></span>
         <span class="rw-box"></span><span class="rw-tl">${esc(it.label)}${
-          it.moved?`<span class="rw-from">\u21a9 from ${shortD(it.src)}</span>`:""}</span>
+          it.moved?`<span class="rw-from">\u21a9 from ${shortD(it.src)}</span>`:""}${taskMeta(it.key)}</span>
+        ${dnS[it.key]?"":runBtn(it.key)}
         <button class="rw-mv" type="button" ${it.moved?`data-ret="${it.src}|${it.id}"`:`data-mv="${it.id}"`}
           title="${it.moved?"Send back to its own session":"Move to another session"}">${it.moved?"\u21a9":"\u2192"}</button></li>`;
     const goneLi = g => `<li class="rw-gone">
@@ -926,10 +1078,9 @@ const RUNWAY = (() => {
 
       ${paceHTML()}
 
-      ${clockHTML()}
+      ${sessionTimeHTML()}
 
-      <div class="rw-card"><h3>Time spent — actual vs planned</h3>
-        <div class="rw-tgrid">${tcells}</div>${numrow}</div>
+      ${weekHTML()}
 
       ${weekendHTML()}
 
@@ -968,6 +1119,54 @@ const RUNWAY = (() => {
   }
 
   /* How long THIS session has taken, and how it sits against your own average. */
+  function runBtn(key) {
+    const st = taskStats(selected, key);
+    return st.running ? `<button class="rw-run on" type="button" data-run="pause|${key}" title="Pause">❚❚</button>`
+      : `<button class="rw-run" type="button" data-run="start|${key}" title="${st.sittings?"Resume":"Start"}">▶</button>`;
+  }
+  function taskMeta(key) {
+    const st = taskStats(selected, key); if (!st.sittings) return "";
+    const cls = st.days >= 3 ? " slow" : "";
+    if (st.running) { const s0 = st.sg[st.sg.length-1][0];
+      return `<span class="rw-tmeta live">● running <b data-live="${s0}" data-base="${st.active - Math.round(Math.min(Date.now()-s0,SEG_CAP)/60000)}">${fmtM(st.active)}</b>${st.days>1?` · day ${st.days}`:""}</span>`; }
+    if (!st.done) return `<span class="rw-tmeta${cls}">paused · ${fmtM(st.active)} so far · day ${st.days}</span>`;
+    return `<span class="rw-tmeta${cls}">${fmtM(st.active)} · ${st.days} day${st.days===1?"":"s"}${st.sittings>1?` · ${st.sittings} sittings`:""}</span>`;
+  }
+
+  function sessionTimeHTML() {
+    const n = selected, x = infer().per[n];
+    if (!x) return `<div class="rw-card"><h3>This session</h3>
+      <div class="rw-what">Tick each task as you finish it. The time it took is worked out from the gap since your previous tick \u2014 nothing to type.</div></div>`;
+    const its = itemsFor(SESS[n]).filter(i => x.task[i.id] != null);
+    const rows = its.map(i => `<div class="rw-trow"><span class="rw-dot" style="background:${CAT[i.cat]||"var(--cyan)"}"></span>
+        <span class="nm">${esc(stripTag(i.label||""))}</span><span class="mn">${x.est[i.id]?"~":""}${fmtM(x.task[i.id])}${(()=>{const t=taskStats(n,i.id);return t.days&&t.days>1?` \u00b7 ${t.days}d`:""})()}</span></div>`).join("");
+    const sitN = infer().sits.filter(s => s.ns.has(n)).length;
+    return `<div class="rw-card"><h3>This session</h3>
+      <div class="rw-eyebrow" style="margin:-6px 0 10px">Worked out from your ticks \u00b7 ~ = first task of a sitting, estimated</div>
+      <div class="rw-kv" style="margin:0 0 12px;grid-template-columns:repeat(3,1fr)">
+        <div class="c"><div class="k">Time</div><div class="v">${fmtM(x.tot)}</div></div>
+        <div class="c"><div class="k">When</div><div class="v" style="font-size:16px">${partOfDay(x.first)}</div></div>
+        <div class="c"><div class="k">Days open</div><div class="v">${span(n)||1}</div></div></div>
+      ${rows}</div>`;
+  }
+
+  function weekHTML() {
+    const ws = +weekStartD(), wsISO = iso(weekStartD()), I = infer(), m = studyMap();
+    const wk = I.ev.filter(e => e.t >= ws);
+    const sess = SESSIONS.filter(d => { const r = m[KEY(d.n)]; return r && r.t1 && r.t1 >= ws && comp(d.n) >= 0.999; }).length;
+    const mn = wk.reduce((a,e) => a + e.min, 0), probs = wk.filter(e => e.id === "lc").length * 2;
+    const apps = kanbanApplied(wsISO), days = new Set(wk.map(e => iso(new Date(e.t)))).size;
+    const t = (k,v,sub,hit) => `<div class="c"><div class="k">${k}</div><div class="v" style="${hit?"color:var(--lime)":""}">${v}</div><div class="rw-wsub">${sub}</div></div>`;
+    const fd = d => d.toLocaleDateString(undefined,{weekday:"short", day:"numeric", month:"short"});
+    return `<div class="rw-card"><h3>This week</h3>
+      <div class="rw-eyebrow" style="margin:-6px 0 10px">${fd(weekStartD())} \u2192 today \u00b7 starts fresh every Monday</div>
+      <div class="rw-kv rw-wk" style="margin:0">
+        ${t("Sessions", sess, "of 4 this week", sess>=4)}
+        ${t("Time", mn?fmtM(mn):"0m", days+(days===1?" day":" days")+" studied", false)}
+        ${t("NeetCode", probs, "problems solved", false)}
+        ${t("Applied", apps, "of 5 \u00b7 from Kanban", apps>=5)}</div></div>`;
+  }
+
   function clockHTML() {
     const n = selected, m = mins(n), sp = span(n), r = peek(KEY(n));
     const plan = Object.values(SESS[n].expected).reduce((a,b) => a + b, 0);
@@ -1013,7 +1212,7 @@ const RUNWAY = (() => {
           Tick anything in today's session and day one is today.</div></div>`;
     }
 
-    const rateCls = p.rate>=4.5?"good":p.rate>=3?"warn":"bad";
+    const rateCls = p.rate>=4?"good":"";          // v26: no red \u2014 slow is just slower
     const rateV = p.settled ? p.rate.toFixed(1) : "\u2014";
     const finV = p.finish ? fmtDate(p.finish) : "\u2014";
     const finS = p.finish ? `about ${Math.round(p.weeksLeft)} weeks out` : "needs a few sessions first";
@@ -1033,7 +1232,7 @@ const RUNWAY = (() => {
       Nothing here expires \u2014 a quiet week moves the date, it doesn't put you behind.` + timeBit;
 
     return `<div class="rw-card"><h3>Pace &amp; projection</h3>
-      <div class="rw-eyebrow" style="margin:-6px 0 12px">Measured from the day you started \u00b7 ${p.days} day${p.days===1?"":"s"} in</div>
+      <div class="rw-eyebrow" style="margin:-6px 0 12px">Based on your last two weeks of finished sessions</div>
       <div class="rw-pace">
         ${pc(p.done?"good":"","Sessions done",p.done,"of " + LAST)}
         ${pc(p.settled?rateCls:"","Pace",rateV,"sessions per week")}
@@ -1065,7 +1264,7 @@ const RUNWAY = (() => {
       const rl = roleOf(d), off = roleLens!=="all" && rl.k!==roleLens ? " lens-off" : "";
       return `<button class="rw-srow ${cls}${off}" data-goto="${d.n}" data-open="1" type="button" style="box-shadow:inset 3px 0 0 ${rl.col}">
         <span class="sn">S${d.n}</span>
-        <span class="st">${esc(stripTag(d.mainTask))}${mile} <span class="rw-chip role" style="--rc:${rl.col}">${rl.n}</span></span>
+        <span class="st">${esc(stripTag(d.mainTask))}${mile} <span class="rw-chip role" style="--rc:${rl.col}">${rl.n}</span>${infer().per[d.n]?`<span class="rw-tdur">${fmtM(infer().per[d.n].tot)} \u00b7 ${partOfDay(infer().per[d.n].first)}</span>`:""}</span>
         <span class="sp">${mins(d.n) ? fmtM(mins(d.n)) : Math.round(c*100)+"%"}${
           span(d.n) > 1 ? `<em class="sd">${span(d.n)}d</em>` : ""}</span>
         <span class="sb"><i style="width:${Math.round(c*100)}%"></i></span></button>`;
@@ -1143,6 +1342,119 @@ const RUNWAY = (() => {
       <span class="cn">${done}<small> / ${total}</small></span></div>
       <div class="rw-pbar"><i style="width:${Math.round(p*100)}%;background:${color}"></i></div></div>`;
   }
+  /* ---- v26: trajectory ---------------------------------------------------
+     Actual = finished sessions over time (t1 stamps, kept since v18).
+     Projection = recent pace from today. "What it takes" = the straight line
+     from today to the goal, hidden until asked for.                         */
+  let liveIv = null;
+  let trajNeed = false, trajMode = "sdet";
+  function goalDate() { const g = prefs().goal || "2027-01-31"; return new Date(g + "T23:59:00"); }
+  function trajectoryHTML() {
+    const m = studyMap(), now = Date.now(), DAY = 86400000, WK = 7*DAY;
+    const set = SESSIONS.filter(d => trajMode === "full" || roleOf(d).k !== "d");
+    const T = set.length;
+    const t1s = set.filter(d => comp(d.n) >= 0.999).map(d => (m[KEY(d.n)]||{}).t1 || now).sort((a,b)=>a-b);
+    const c = t1s.length, pace = recentPace(), goal = +goalDate();
+    const eta = pace > 0 && c < T ? now + (T - c) / pace * WK : (c >= T ? now : null);
+    const wksLeft = Math.max(0.5, (goal - now) / WK), need = Math.max(0, (T - c) / wksLeft);
+    const fin = doneSessions().map(d => (infer().per[d.n]||{}).tot).filter(Boolean);
+    const avgM = fin.length ? fin.reduce((a,b)=>a+b,0)/fin.length : 120;
+    const probDone = cumAll().problems, probT = trajMode === "full" ? 75 : 40;
+    const probNeed = Math.max(0, (probT - probDone) / wksLeft);
+    const st = prefs().startedAt ? +new Date(prefs().startedAt + "T00:00:00") : now;
+    const x0 = Math.min(t1s[0] || now, st, now - 14*DAY);
+    const x1 = Math.max(goal + 7*DAY, Math.min(eta || goal, goal + 120*DAY) + 5*DAY);
+    const W = 360, H = 210, L = 26, R = 8, Tp = 10, B = 22;
+    const X = t => L + (t - x0) / (x1 - x0) * (W - L - R), Y = v => Tp + (1 - v / T) * (H - Tp - B);
+    let act = `M${X(x0).toFixed(1)},${Y(0).toFixed(1)}`, k = 0;
+    t1s.forEach(t => { act += ` H${X(t).toFixed(1)} V${Y(++k).toFixed(1)}`; }); act += ` H${X(now).toFixed(1)}`;
+    const pe = eta ? Math.min(eta, x1) : x1, pv = eta ? (eta <= x1 ? T : c + pace * (x1 - now) / WK) : c;
+    const proj = pace > 0 ? `<path d="M${X(now)},${Y(c)} L${X(pe)},${Y(Math.min(T,pv))}" stroke="#9A9AA6" stroke-width="2" stroke-dasharray="5 5" fill="none"/>` : "";
+    const needL = trajNeed ? `<path d="M${X(now)},${Y(c)} L${X(goal)},${Y(T)}" stroke="#FFB020" stroke-width="2.5" stroke-dasharray="2 4" stroke-linecap="round" fill="none"/>
+      <circle cx="${X(goal)}" cy="${Y(T)}" r="4" fill="#FFB020"/>` : "";
+    const ticks = []; const d0 = new Date(x0); d0.setDate(1); d0.setHours(0,0,0,0);
+    for (let d = new Date(d0); +d <= x1; d.setMonth(d.getMonth()+1)) if (+d >= x0)
+      ticks.push(`<line x1="${X(+d)}" x2="${X(+d)}" y1="${Tp}" y2="${H-B}" stroke="#1D1D24"/><text x="${X(+d)+3}" y="${H-8}" class="tx">${d.toLocaleDateString(undefined,{month:"short"})}</text>`);
+    const ys = [0, Math.round(T/2), T].map(v => `<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1D1D24"/><text x="${L-6}" y="${Y(v)+4}" class="tx" text-anchor="end">${v}</text>`).join("");
+    const fd = t => new Date(t).toLocaleDateString(undefined,{day:"numeric", month:"short"});
+    const stalls = stallsOf();
+    const stallBands = stalls.filter(z => z.b >= x0).map(z => `<rect x="${X(Math.max(z.a,x0))}" y="${Tp}" width="${Math.max(2, X(z.b)-X(Math.max(z.a,x0)))}" height="${H-Tp-B}" fill="#FFB020" opacity=".12"/>
+      <text x="${(X(Math.max(z.a,x0))+X(z.b))/2}" y="${Tp+11}" class="tx" text-anchor="middle" style="fill:#FFB020">${z.days}d</text>`).join("");
+    const stallList = stalls.slice().sort((a,b)=>b.days-a.days).slice(0,3).map(z => `<div class="rw-stall"><b>${z.days}d flat</b><span>${fd(z.a)} \u2192 ${z.open?"now":fd(z.b)} \u00b7 S${z.n}${z.cul?` \u2014 ${esc(z.cul.lab)}${z.cul.cause?` <span class="rw-cz" style="--cc:${CAUSE[z.cul.cause].c}">${z.cul.cause}</span>`:""}`:""}</span></div>`).join("");
+    const onTrack = eta && eta <= goal;
+    const svg = `<svg viewBox="0 0 ${W} ${H}" class="rw-traj" role="img" aria-label="Sessions finished over time with projection">
+      ${ys}${ticks.join("")}
+      <line x1="${X(goal)}" x2="${X(goal)}" y1="${Tp}" y2="${H-B}" stroke="#22D3C5" stroke-dasharray="3 3"/>
+      <text x="${X(goal)-4}" y="${H-B-6}" class="tx" text-anchor="end" style="fill:#22D3C5">goal ${fd(goal)}</text>
+      ${stallBands}${proj}${needL}
+      <path d="${act}" stroke="#C8FF32" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
+      <circle cx="${X(now)}" cy="${Y(c)}" r="4.5" fill="#C8FF32"/>
+      ${eta && eta <= x1 && pace > 0 ? `<circle cx="${X(eta)}" cy="${Y(T)}" r="3.5" fill="#9A9AA6"/>` : ""}</svg>`;
+    const seg = (v,lab) => `<button type="button" data-tmode="${v}" class="${trajMode===v?"on":""}">${lab}</button>`;
+    return `<div class="rw-card" style="margin-top:16px"><div class="rw-trhead"><h3 style="margin:0">Trajectory</h3>
+        <div class="rw-trseg">${seg("sdet","SDET · "+SESSIONS.filter(d=>roleOf(d).k!=="d").length)}${seg("full","Full · "+LAST)}</div></div>
+      <div class="rw-eyebrow" style="margin:6px 0 8px">Sessions finished over time · from your ticks</div>
+      ${svg}
+      <div class="rw-trleg"><span><i style="background:#C8FF32"></i>done ${c}/${T}</span>
+        <span><i style="background:#9A9AA6"></i>at your pace${eta ? " → "+fd(eta) : " — finish 1 session to see"}</span>
+        <span><i style="background:#22D3C5"></i>goal</span>${stalls.length?`<span><i style="background:#FFB02055;height:8px"></i>flat 3+ days</span>`:""}${trajNeed?`<span><i style="background:#FFB020"></i>what it takes</span>`:""}</div>
+      ${stallList?`<div class="rw-eyebrow" style="margin:12px 0 2px">Longest flat stretches \u00b7 what was holding you</div>${stallList}`:""}
+      <div class="rw-trfoot">
+        <label class="rw-goal">Goal <input type="date" data-goal value="${iso(goalDate())}"/></label>
+        <button type="button" class="rw-trbtn ${trajNeed?"on":""}" data-tneed>${trajNeed?"Hide what it takes":"Show what it takes"}</button></div>
+      ${trajNeed ? `<div class="rw-kv" style="margin:12px 0 0;grid-template-columns:repeat(3,1fr)">
+        <div class="c"><div class="k">Sessions / week</div><div class="v" style="color:#FFB020">${need.toFixed(1)}</div><div class="rw-wsub">you're at ${pace?pace.toFixed(1):"0"}</div></div>
+        <div class="c"><div class="k">Per day</div><div class="v" style="color:#FFB020">${fmtM(Math.round(need*avgM/7))}</div><div class="rw-wsub">at ${fmtM(Math.round(avgM))} a session</div></div>
+        <div class="c"><div class="k">NeetCode / week</div><div class="v" style="color:#FFB020">${Math.ceil(probNeed)}</div><div class="rw-wsub">${probDone} of ${probT} done</div></div></div>
+        <div class="rw-what" style="margin-top:10px">${c>=T ? "Target reached." : onTrack ? `Your current pace already gets you there by <b>${fd(eta)}</b> — keep it.` : `${T-c} sessions in ${Math.round(wksLeft*7)} days. ${pace ? `That's <b>${(need-pace).toFixed(1)} more a week</b> than now, or move the goal to <b>${eta?fd(eta):"later"}</b>.` : "Finish one session and this turns into a real plan."}`}</div>` : ""}
+    </div>`;
+  }
+
+  let dragSort = "days";
+  function dragHTML() {
+    const all = dragTasks(), slow = all.filter(x => x.cause);
+    const list = (dragSort === "days" ? all.filter(x => x.cause).sort((a,b) => b.span - a.span || (b.active||0) - (a.active||0))
+                                      : all.filter(x => x.active).sort((a,b) => b.active - a.active)).slice(0,6);
+    const cnt = {}; slow.forEach(x => cnt[x.cause] = (cnt[x.cause]||0) + 1);
+    const tot = slow.length || 1;
+    const split = Object.keys(CAUSE).filter(k => cnt[k]).map(k => `<span class="rw-cz" style="--cc:${CAUSE[k].c}">${k} · ${Math.round(cnt[k]/tot*100)}%</span>`).join("");
+    const rows = list.map(x => `<div class="rw-drow">
+        <div class="rw-dn">S${x.n}</div>
+        <div><div class="rw-dl">${esc(x.lab)}</div>
+          <div class="rw-wsub">${x.span} day${x.span===1?"":"s"}${x.done?"":" · still open"} · ${x.active?fmtM(x.active)+" work":"no timer"}${x.sittings>1?` · ${x.sittings} sittings`:""}${x.cause?` — ${CAUSE[x.cause].why(x)}`:""}</div></div>
+        ${x.cause?`<span class="rw-cz" style="--cc:${CAUSE[x.cause].c}">${x.cause}</span>`:""}</div>`).join("");
+    const seg = (v,lab) => `<button type="button" data-dsort="${v}" class="${dragSort===v?"on":""}">${lab}</button>`;
+    return `<div class="rw-card" style="margin-top:16px"><div class="rw-trhead"><h3 style="margin:0">Where the drag is</h3>
+        <div class="rw-trseg">${seg("days","Most days")}${seg("hours","Most work")}</div></div>
+      <div class="rw-eyebrow" style="margin:6px 0 8px">${dragSort==="days"?"Tasks that held a session open 2+ days, and why":"Tasks that took the most actual work"}</div>
+      ${split?`<div class="rw-czrow">${split}</div>`:""}
+      ${rows || `<div class="rw-what">Nothing has dragged yet — every task so far finished within a day.</div>`}</div>`;
+  }
+
+  function howHTML() {
+    const I = infer(), m = studyMap();
+    const fin = doneSessions().map(d => (I.per[d.n]||{}).tot).filter(Boolean);
+    const avg = fin.length ? fin.reduce((a,b)=>a+b,0)/fin.length : 0;
+    const byPart = {}; I.ev.forEach(e => { const k = partOfDay(e.t); byPart[k] = (byPart[k]||0) + e.min; });
+    const best = Object.entries(byPart).sort((a,b)=>b[1]-a[1])[0];
+    const wkPace = recentPace();
+    const sdet = SESSIONS.filter(d => roleOf(d).k !== "d"), left = sdet.filter(d => comp(d.n) < 0.999).length;
+    const eta = wkPace > 0 ? new Date(Date.now() + left / wkPace * 7*86400000) : null;
+    const tot = {}; I.ev.forEach(e => tot[e.cat] = (tot[e.cat]||0) + e.min);
+    const all = Object.values(tot).reduce((a,b)=>a+b,0) || 1;
+    const bar = (lab,k,col) => `<div class="rw-mrow"><div class="rw-mtop"><span class="nm"><span class="rw-dot" style="background:${col}"></span>${lab}</span><span class="cn">${fmtM(tot[k]||0)}</span></div>
+      <div class="rw-pbar"><i style="width:${Math.round((tot[k]||0)/all*100)}%;background:${col}"></i></div></div>`;
+    const fd = d => d.toLocaleDateString(undefined,{day:"numeric", month:"short"});
+    return `<div class="rw-card"><h3>How you work \u2014 from your ticks</h3>
+      <div class="rw-kv" style="margin:0 0 12px;grid-template-columns:repeat(2,1fr)">
+        <div class="c"><div class="k">Avg session</div><div class="v">${avg?fmtM(avg):"\u2014"}</div></div>
+        <div class="c"><div class="k">You study best</div><div class="v" style="font-size:16px">${best?best[0]:"\u2014"}</div></div>
+        <div class="c"><div class="k">Pace</div><div class="v">${wkPace?wkPace.toFixed(1):"\u2014"}</div><div class="rw-wsub">sessions / week</div></div>
+        <div class="c"><div class="k">SDET-ready</div><div class="v" style="font-size:16px">${eta?fd(eta):"\u2014"}</div><div class="rw-wsub">${left} SDET sessions left${eta?"":" \u00b7 date appears after 1 finished"}</div></div></div>
+      <div class="rw-eyebrow" style="margin-bottom:4px">Where the time went</div>
+      ${bar("Course","course","var(--amber)")}${bar("DSA \u00b7 Scott + NeetCode","dsa","var(--violet)")}${bar("Interview prep","prep","var(--cyan)")}${bar("Applying","job","var(--marker)")}</div>`;
+  }
+
   function dashHTML() {
     const all=cumAll(), td=cumTo(current());
     const overall=(all.sp.size/TOTALS.sp+all.dsa.size/TOTALS.dsa+all.lc.size/TOTALS.lc)/3;
@@ -1172,7 +1484,7 @@ const RUNWAY = (() => {
         <div class="rw-tile"><div class="k">Streak</div><div class="v">${streak()}<small> sessions</small></div></div>
         <div class="rw-tile"><div class="k">Avg session</div><div class="v">${avgMins()?fmtM(avgMins()):"—"}</div></div>
         <div class="rw-tile"><div class="k">LC problems</div><div class="v">${all.problems}</div></div>
-        <div class="rw-tile"><div class="k">Applied</div><div class="v">${all.applied}</div></div>
+        <div class="rw-tile"><div class="k">Applied</div><div class="v">${Math.max(all.applied, kanbanApplied())}</div></div>
         <div class="rw-tile"><div class="k">Questions</div><div class="v">${qAll.length}</div></div></div>
       <div class="rw-two">
         <div class="rw-card"><div class="rw-head">
@@ -1181,11 +1493,9 @@ const RUNWAY = (() => {
           ${mrow("Telusko — Java &amp; Spring Boot","var(--lime)",all.sp.size,TOTALS.sp)}
           ${mrow("Scott Barrett — DSA","var(--violet)",all.dsa.size,TOTALS.dsa)}
           ${mrow("NeetCode 75 — topic groups","var(--violet)",all.lc.size,TOTALS.lc)}</div>
-        <div class="rw-card"><h3>Time invested — actual vs planned to date</h3>
-          <div class="rw-eyebrow" style="margin-bottom:4px">Marker = planned time for the sessions you have finished</div>${ev}
-          <div class="rw-mrow" style="margin-top:16px"><div class="rw-mtop"><span class="nm">Total logged</span>
-            <span class="cn">${fmtH(tot)}<small> / ${fmtH(etot)}</small></span></div>
-            <div class="rw-pbar"><i style="width:${Math.min(100,tot/Math.max(1,etot)*100)}%;background:var(--lime)"></i></div></div></div></div>
+        ${howHTML()}</div>
+      ${trajectoryHTML()}
+      ${dragHTML()}
       <div class="rw-card" style="margin-top:16px"><h3>Role split \u2014 sessions done by who they pay off for</h3>
         <div class="rw-eyebrow" style="margin-bottom:4px">SDET-relevant = SDET priority + both roles</div>
         ${["t","b","d","p"].map(k=>mrow(ROLE_META[k].n, ROLE_META[k].col, SESSIONS.filter(d=>roleOf(d).k===k && comp(d.n)>=0.999).length, SESSIONS.filter(d=>roleOf(d).k===k).length)).join("")}</div>
@@ -1193,7 +1503,7 @@ const RUNWAY = (() => {
 
       <div class="rw-card"><h3>Job hunt</h3>
         <div class="rw-kv" style="margin:0">
-          <div class="c"><div class="k">Applied</div><div class="v">${all.applied}</div></div>
+          <div class="c"><div class="k">Applied</div><div class="v">${Math.max(all.applied, kanbanApplied())}</div></div>
           <div class="c"><div class="k">Resume touches</div><div class="v">${cj(0)}</div></div>
           <div class="c"><div class="k">Flashcard sessions</div><div class="v">${cj(1)}</div></div>
           <div class="c"><div class="k">Mock interviews</div><div class="v">${cj(2)}</div></div></div></div>`;
@@ -1210,6 +1520,7 @@ const RUNWAY = (() => {
 
   function render() {
     boot();
+    _inf = null;
     ensureStyles();
     const root=$("#rw-root"); if(!root) return;
     const ae = document.activeElement;
@@ -1251,6 +1562,20 @@ const RUNWAY = (() => {
     root.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{ view=b.dataset.v; render(); });
     root.querySelectorAll("[data-seg] [data-r]").forEach(b=>b.onclick=()=>{ rollMode=b.dataset.r; render(); });
     root.querySelectorAll("[data-lens]").forEach(b=>b.onclick=()=>{ roleLens=b.dataset.lens; render(); });
+    root.querySelectorAll("[data-run]").forEach(b=>b.onclick=ev=>{ ev.stopPropagation();
+      const [act,key]=b.dataset.run.split("|"), now=Date.now(), r=rec(KEY(selected));
+      const prevR=closeRunning(now);                         // one task at a time
+      if (act==="start") { (r.seg[key]=r.seg[key]||[]).push([now,null]); if(!r.t0) r.t0=now; markStarted(); }
+      if (prevR && prevR!==r) syncNow(prevR,"trackhawk: auto-pause");
+      _inf=null; syncNow(r, `trackhawk: ${act} S${selected} ${key}`); render(); });
+    root.querySelectorAll("[data-dsort]").forEach(b=>b.onclick=()=>{ dragSort=b.dataset.dsort; render(); });
+    if (liveIv) { clearInterval(liveIv); liveIv=null; }
+    if (root.querySelector("[data-live]")) liveIv=setInterval(()=>root.querySelectorAll("[data-live]").forEach(el=>{
+      el.textContent=fmtM(Math.max(0,+el.dataset.base)+Math.round(Math.min(Date.now()-(+el.dataset.live),SEG_CAP)/60000)); }), 20000);
+    root.querySelectorAll("[data-tneed]").forEach(b=>b.onclick=()=>{ trajNeed=!trajNeed; render(); });
+    root.querySelectorAll("[data-tmode]").forEach(b=>b.onclick=()=>{ trajMode=b.dataset.tmode; render(); });
+    root.querySelectorAll("[data-goal]").forEach(inp=>inp.onchange=()=>{ if(!inp.value) return;
+      const p=prefs(); p.goal=inp.value; TH.put("prefs", p, "trackhawk: goal "+inp.value); render(); });
     root.querySelectorAll("[data-goto]").forEach(b=>b.onclick=ev=>{
       if (b.classList.contains("rw-pip")) {   // little ripple on the runway pips
         const host=b.closest(".rw-runway"); if(host){ const r=host.getBoundingClientRect(), br=b.getBoundingClientRect();
@@ -1327,9 +1652,12 @@ const RUNWAY = (() => {
     const jump=root.querySelector("[data-jump]"); if(jump) jump.onclick=()=>{ selected=current(); render(); };
 
     root.querySelectorAll("[data-tog]").forEach(li=>li.onclick=ev=>{
-      if (ev.target.closest("[data-mv],[data-ret],.rw-pop")) return;   // the move affordances live inside the row
+      if (ev.target.closest("[data-mv],[data-ret],[data-run],.rw-pop")) return;   // the move affordances live inside the row
       const r=rec(KEY(selected)), id=li.dataset.tog, before=comp(selected);
       r.done[id]=!r.done[id];
+      if (r.done[id]) r.at[id]=Date.now(); else delete r.at[id];   // v26 tick time
+      { const sg=r.seg[id]; if (r.done[id] && sg && sg.length && sg[sg.length-1][1]==null) sg[sg.length-1][1]=Math.min(Date.now(), sg[sg.length-1][0]+SEG_CAP); }
+      _inf=null;
       markStarted();                                   // first ever tick anchors day one
       stamp(r, before, selected);                      // session clock
       syncNow(r, `trackhawk: ${r.done[id]?"\u2713":"\u2717"} S${selected} ${id}`);
@@ -1401,7 +1729,7 @@ const RUNWAY = (() => {
     root.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{
       if (!peeked) return;
       const r=rec(KEY(peeked)), k=b.dataset.pk;
-      r.done[k]=!r.done[k]; markStarted();
+      r.done[k]=!r.done[k]; if (r.done[k]) r.at[k]=Date.now(); else delete r.at[k]; _inf=null; markStarted();
       syncNow(r, `trackhawk: ${r.done[k]?"\u2713":"\u2717"} S${peeked} ${k}`);
       render();
     });
