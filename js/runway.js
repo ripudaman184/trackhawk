@@ -151,6 +151,7 @@ const RUNWAY = (() => {
       background:#1c1c25;border:1px solid #33333f;border-radius:11px;padding:10px 12px;width:238px;
       box-shadow:0 16px 34px -10px rgba(0,0,0,.85);transition:opacity .13s}
     .rw-tip.on{opacity:1}
+    .rw-runway{z-index:6}               /* v29: hover card floats over the card below, not under it */
     .rw-tip .tt-d{font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--amber)}
     .rw-tip .tt-t{font-size:12.5px;color:var(--paper);margin-top:4px;line-height:1.35}
     .rw-tip .tt-p{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--mute);margin-top:6px;
@@ -290,8 +291,8 @@ const RUNWAY = (() => {
     @keyframes rwFade{to{opacity:1}}
     @keyframes rwPulse{0%{transform:scale(1);opacity:.8}100%{transform:scale(3.2);opacity:0}}
     @keyframes rwBurst{0%{transform:scale(1)}40%{transform:scale(2.6);stroke-width:2.5}100%{transform:scale(1)}}
-    .rw-tip{position:absolute;pointer-events:none;opacity:0;transition:opacity .12s;background:#15151B;border:1px solid #2A2A34;border-radius:8px;padding:7px 10px;font-family:'JetBrains Mono',monospace;font-size:11px;line-height:1.55;color:#C9C9D1;white-space:nowrap;transform:translate(-50%,-100%);z-index:5}
-    .rw-tip b{color:var(--paper);font-weight:500} .rw-tip i{font-style:normal;color:var(--lime)} .rw-tip .am{color:#FFB020}
+    .rw-ttip{position:absolute;pointer-events:none;opacity:0;transition:opacity .12s;background:#15151B;border:1px solid #2A2A34;border-radius:8px;padding:7px 10px;font-family:'JetBrains Mono',monospace;font-size:11px;line-height:1.55;color:#C9C9D1;white-space:nowrap;transform:translate(-50%,-100%);z-index:5}
+    .rw-ttip b{color:var(--paper);font-weight:500} .rw-ttip i{font-style:normal;color:var(--lime)} .rw-ttip .am{color:#FFB020}
     .rw-trhint{font-family:'JetBrains Mono',monospace;font-size:10px;color:#4A4A55;text-align:center;margin-top:4px}
     .rw-traj .tx{font-family:'JetBrains Mono',monospace;font-size:10px;fill:#7A7A88}
     .rw-trhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
@@ -1450,7 +1451,7 @@ const RUNWAY = (() => {
     return `<div class="rw-card" style="margin-top:16px"><div class="rw-trhead"><h3 style="margin:0">Trajectory</h3>
         <div class="rw-trseg">${seg("sdet","SDET · "+SESSIONS.filter(d=>roleOf(d).k!=="d").length)}${seg("full","Full · "+LAST)}</div></div>
       <div class="rw-eyebrow" style="margin:6px 0 8px">Sessions finished over time · from your ticks</div>
-      <div class="rw-trbox">${svg}<div class="rw-tip"></div></div>
+      <div class="rw-trbox">${svg}<div class="rw-ttip"></div></div>
       <div class="rw-trhint">Hover or slide along the line \u00b7 tap a step to open that session</div>
       <div class="rw-trleg"><span><i style="background:#C8FF32"></i>done ${c}/${T}</span>
         <span><i style="background:#9A9AA6"></i>at your pace${eta ? " → "+fd(eta) : " — finish 1 session to see"}</span>
@@ -1639,7 +1640,7 @@ const RUNWAY = (() => {
       if (b.dataset.prob==="+") { r.pa.push(Date.now()); markStarted(); } else r.pa.pop();
       _inf=null; syncNow(r, `trackhawk: problems S${selected} = ${r.pa.length}`); render(); });
     root.querySelectorAll("[data-traj]").forEach(svg => {
-      const D = JSON.parse(decodeURIComponent(svg.dataset.traj)), box = svg.parentNode, tip = box.querySelector(".rw-tip");
+      const D = JSON.parse(decodeURIComponent(svg.dataset.traj)), box = svg.parentNode, tip = box.querySelector(".rw-ttip");
       const cross = svg.querySelector(".rw-cross"), hd = svg.querySelector(".rw-hdot"), WK = 7*86400000;
       const X = t => D.L + (t - D.x0) / (D.x1 - D.x0) * (D.W - D.L - D.R), Y = v => D.Tp + (1 - v / D.T) * (D.H - D.Tp - D.B);
       const toT = x => D.x0 + (x - D.L) / (D.W - D.L - D.R) * (D.x1 - D.x0);
