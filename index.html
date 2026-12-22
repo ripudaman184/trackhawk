@@ -11,10 +11,25 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<script>window.TH_BUILD="29";</script>
-<link rel="stylesheet" href="css/style.css?v=29">
+<script>window.TH_BUILD="30";</script>
+<link rel="stylesheet" href="css/style.css?v=30">
+<link rel="stylesheet" href="css/screens.css?v=30">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="x-i-case" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 13h18"/></symbol>
+  <symbol id="x-i-book" viewBox="0 0 24 24"><path d="M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v14"/></symbol>
+  <symbol id="x-i-loop" viewBox="0 0 24 24"><path d="M4 11a8 8 0 0 1 14-5l2 2M20 4v4h-4M20 13a8 8 0 0 1-14 5l-2-2M4 20v-4h4"/></symbol>
+  <symbol id="x-i-tool" viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5zM3 13l9 5 9-5"/></symbol>
+  <symbol id="x-i-send" viewBox="0 0 24 24"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></symbol>
+  <symbol id="x-i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></symbol>
+  <symbol id="x-i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="x-i-bell" viewBox="0 0 24 24"><path d="M6 16V10a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/></symbol>
+  <symbol id="x-i-spark" viewBox="0 0 24 24"><path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/></symbol>
+  <symbol id="x-i-shelf" viewBox="0 0 24 24"><path d="M3 20h18M5 5h4v15H5zM9 8h4v12H9zM14 8l3-1 3 12-3 1z"/></symbol>
+  <symbol id="x-i-graph" viewBox="0 0 24 24"><path d="M4 4v16h16M7 16h4v-4h4V7h4"/></symbol>
+  <symbol id="x-i-ok" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+</svg>
 
 <!-- ========================== LOCK / SETUP ========================== -->
 <div id="gate" class="gate">
@@ -70,11 +85,10 @@
     </div>
 
     <nav class="tabs" id="tabs">
-      <button class="tab is-active" data-view="jobs">Job Hunter</button>
-      <button class="tab" data-view="cards">Flashcards</button>
-      <button class="tab" data-view="project">Project</button>
-      <button class="tab" data-view="runway">Study</button>
-      <button class="tab" data-view="playbook">Playbook</button>
+      <button class="tab" data-view="jobs"><svg class="x-i" aria-hidden="true"><use href="#x-i-case"/></svg>Job Hunter</button>
+      <button class="tab is-active" data-view="runway"><svg class="x-i" aria-hidden="true"><use href="#x-i-book"/></svg>Study</button>
+      <button class="tab" data-view="project"><svg class="x-i" aria-hidden="true"><use href="#x-i-tool"/></svg>Project</button>
+      <button class="tab" data-view="read"><svg class="x-i" aria-hidden="true"><use href="#x-i-shelf"/></svg>Read</button>
     </nav>
 
     <div class="topbar-right">
@@ -85,11 +99,12 @@
   </header>
 
   <!-- ---------------------------- JOB HUNTER ---------------------------- -->
-  <section id="view-jobs" class="view">
+  <section id="view-jobs" class="view is-hidden">
     <div class="subtabs" id="subtabs">
       <button class="subtab is-active" data-sub="board">Board</button>
       <button class="subtab" data-sub="insights">Insights</button>
       <button class="subtab" data-sub="library">Library</button>
+      <button class="subtab" data-sub="playbook">Playbook</button>
       <div class="grow"></div>
       <input id="search" class="input search" type="search" placeholder="Search company, role, stack…">
       <button class="btn pink" id="add-job">+ Job</button>
@@ -194,135 +209,239 @@
         </section>
       </div>
     </div>
+
+    <!-- playbook -->
+    <div id="sub-playbook" class="sub is-hidden"><div id="playbookMount"></div></div>
   </section>
 
-  <!-- ---------------------------- FLASHCARDS ---------------------------- -->
-  <section id="view-cards" class="view is-hidden">
-    <div class="subtabs">
-      <select id="deck-select" class="input deck-select"></select>
-      <button class="btn ghost" id="new-deck">+ Deck</button>
-      <div class="grow"></div>
-      <button class="btn pink" id="import-cards">↑ Upload flashcards (.html)</button>
-      <button class="btn ghost" id="add-card">+ Card</button>
-      <button class="btn ghost" id="manage-cards">⚙ Manage</button>
+  <!-- ------------------------------- STUDY ------------------------------- -->
+  <!-- cards: js/today.js · task list, notes, runway, graph: js/runway.js -->
+  <section id="view-runway" class="view">
+    <div class="subtabs" id="studytabs">
+      <button class="subtab is-active" data-sub="today">Session</button>
+      <button class="subtab" data-sub="dash">Dashboard</button>
+      <button class="subtab" data-sub="cards">Flashcards</button>
+      <span class="x-fire" id="x-fire" hidden></span>
     </div>
 
-    <div id="deck-empty" class="deck-empty is-hidden">
-      <div class="dropzone" id="dropzone">
-        <div class="dz-icon">↑</div>
-        <h2>Drop your flashcard .html here</h2>
-        <p>The file Claude gives you in chat. Cards, sections and your handwritten
-           scans are read straight out of it, encrypted, and pushed to your repo.</p>
-        <button class="btn lime" id="empty-upload">Choose the file</button>
+    <div id="study-live">
+      <!-- session: only what is due today -->
+      <div id="x-today">
+        <div class="x x-grid">
+          <section class="x-card x-hero">
+            <div>
+              <p class="x-mono" id="x-hd"></p>
+              <h2 id="x-ht"></h2>
+              <span class="x-tag" id="x-hr"></span>
+              <p id="x-hw"></p>
+              <div class="x-arr" id="x-arr"></div>
+            </div>
+            <div class="x-ring">
+              <svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="49"/><circle id="x-arc" cx="56" cy="56" r="49"/></svg>
+              <div><b class="x-num" id="x-pct"></b><span>done</span></div>
+            </div>
+          </section>
+
+          <div id="rw-tasks"></div>
+
+          <section class="x-card x-apps">
+            <h2><svg class="x-i" aria-hidden="true"><use href="#x-i-send"/></svg>APPLIED</h2>
+            <div class="x-glass">
+              <div class="x-jar" aria-hidden="true"><i id="x-fill"></i></div>
+              <div><div class="x-num x-hug"><span id="x-apps"></span><small> / 5</small></div>
+                <button class="x-add" id="x-applied">+ Add</button></div>
+            </div>
+            <p class="x-mono" id="x-apw"></p>
+          </section>
+          <section class="x-card x-neet">
+            <h2><svg class="x-i" aria-hidden="true"><use href="#x-i-code"/></svg>NEETCODE</h2>
+            <div class="x-num x-hug"><span id="x-nt"></span><small> / 2 today</small></div>
+            <div class="x-bar"><i id="x-ntb"></i></div>
+            <p class="x-mono" id="x-ncp"></p>
+          </section>
+          <section class="x-card x-day">
+            <h2><svg class="x-i" aria-hidden="true"><use href="#x-i-clock"/></svg>STUDIED TODAY</h2>
+            <div class="x-num"><span id="x-hrs"></span><small> / 2h 30m</small></div>
+            <div class="x-bar"><i id="x-hbar"></i></div>
+          </section>
+          <section class="x-card x-habits">
+            <h2><svg class="x-i" aria-hidden="true"><use href="#x-i-loop"/></svg>HABITS DUE TODAY<small id="x-hcount"></small></h2>
+            <div id="x-habits"></div>
+            <button class="x-link" data-go="jobs:playbook">All habits in Playbook</button>
+          </section>
+          <section class="x-card x-rnow">
+            <h2><svg class="x-i" aria-hidden="true"><use href="#x-i-shelf"/></svg>READING NOW<small id="x-rcount"></small></h2>
+            <div id="x-rnow"></div>
+            <button class="x-link" data-go="read">Open the reading corner</button>
+          </section>
+          <section class="x-card x-nudge">
+            <h2><svg class="x-i" aria-hidden="true"><use href="#x-i-bell"/></svg>NEEDS A NUDGE</h2>
+            <ul id="x-nudge"></ul>
+          </section>
+          <section class="x-card x-capt">
+            <h2><svg class="x-i" aria-hidden="true"><use href="#x-i-spark"/></svg>QUICK CAPTURE<small>one per line</small></h2>
+            <textarea id="x-cap" aria-label="Quick capture" placeholder="apply to backend role on Naukri&#10;revise monotonic stack"></textarea>
+            <div id="x-sorted" aria-live="polite"></div>
+            <div class="x-foot"><p id="x-capmsg">Sorts lines into your board and notes</p><button class="x-gob" id="x-sort">Sort it</button></div>
+          </section>
+        </div>
+        <h2 class="x-sec">Write it down</h2>
+        <div id="rw-write"></div>
+      </div>
+
+      <!-- dashboard: how it is going -->
+      <div id="x-dash" class="is-hidden">
+        <div id="rw-top"></div>
+        <div class="x" id="x-dgrid">
+          <section class="x-card">
+            <h2><svg class="x-i" aria-hidden="true"><use href="#x-i-clock"/></svg>LAST 7 DAYS<small id="x-avg"></small></h2>
+            <div class="x-cols" id="x-bars"></div>
+          </section>
+          <section class="x-card">
+            <h2><svg class="x-i" aria-hidden="true"><use href="#x-i-graph"/></svg>GOAL CHECK</h2>
+            <div class="x-tl" id="x-tl"></div>
+          </section>
+          <section class="x-card">
+            <h2><svg class="x-i" aria-hidden="true"><use href="#x-i-case"/></svg>JOB PIPELINE</h2>
+            <div id="x-pipe"></div>
+          </section>
+        </div>
+        <div id="rw-rest"></div>
       </div>
     </div>
 
-    <div id="deck-study">
-      <div class="chips" id="sections" role="group" aria-label="Filter by section"></div>
-
-      <div class="meter">
-        <div class="bar"><span id="fill"></span></div>
-        <div class="count" id="count"></div>
+    <!-- flashcards -->
+    <section id="view-cards" class="view is-hidden">
+      <div class="subtabs">
+        <select id="deck-select" class="input deck-select"></select>
+        <button class="btn ghost" id="new-deck">+ Deck</button>
+        <div class="grow"></div>
+        <button class="btn pink" id="import-cards">↑ Upload flashcards (.html)</button>
+        <button class="btn ghost" id="add-card">+ Card</button>
+        <button class="btn ghost" id="manage-cards">⚙ Manage</button>
       </div>
-
-      <div class="cardstage">
-        <div class="flashcard" id="flashcard" tabindex="0" role="button" aria-label="Flashcard, click to flip">
-          <div class="face front">
-            <div class="tag" id="fTag"></div>
-            <div class="q" id="fQ"></div>
-            <div class="hintline" id="fHint"></div>
-          </div>
-          <div class="face back">
-            <div class="tag" id="bTag"></div>
-            <div class="idea" id="bIdea"></div>
-            <ol class="steps" id="bSteps"></ol>
-            <pre id="bCode"></pre>
-            <div class="metarow">
-              <span class="badge time" id="bTime"></span>
-              <span class="badge" id="bSpace"></span>
-              <span class="badge extra" id="bExtra"></span>
-              <button class="seepage is-hidden" id="bPage">See the page ↗</button>
-              <button class="editcard" id="bEdit">Edit ✎</button>
+  
+      <div id="deck-empty" class="deck-empty is-hidden">
+        <div class="dropzone" id="dropzone">
+          <div class="dz-icon">↑</div>
+          <h2>Drop your flashcard .html here</h2>
+          <p>The file Claude gives you in chat. Cards, sections and your handwritten
+             scans are read straight out of it, encrypted, and pushed to your repo.</p>
+          <button class="btn lime" id="empty-upload">Choose the file</button>
+        </div>
+      </div>
+  
+      <div id="deck-study">
+        <div class="chips" id="sections" role="group" aria-label="Filter by section"></div>
+  
+        <div class="meter">
+          <div class="bar"><span id="fill"></span></div>
+          <div class="count" id="count"></div>
+        </div>
+  
+        <div class="cardstage">
+          <div class="flashcard" id="flashcard" tabindex="0" role="button" aria-label="Flashcard, click to flip">
+            <div class="face front">
+              <div class="tag" id="fTag"></div>
+              <div class="q" id="fQ"></div>
+              <div class="hintline" id="fHint"></div>
+            </div>
+            <div class="face back">
+              <div class="tag" id="bTag"></div>
+              <div class="idea" id="bIdea"></div>
+              <ol class="steps" id="bSteps"></ol>
+              <pre id="bCode"></pre>
+              <div class="metarow">
+                <span class="badge time" id="bTime"></span>
+                <span class="badge" id="bSpace"></span>
+                <span class="badge extra" id="bExtra"></span>
+                <button class="seepage is-hidden" id="bPage">See the page ↗</button>
+                <button class="editcard" id="bEdit">Edit ✎</button>
+              </div>
             </div>
           </div>
         </div>
+  
+        <div class="controls">
+          <button class="btn" id="prev">← Prev</button>
+          <button class="btn" id="next">Next →</button>
+          <button class="btn know" id="know">✓ Know it</button>
+          <button class="btn again" id="again">↻ Again</button>
+          <div class="grow"></div>
+          <button class="btn" id="shuffle">Shuffle</button>
+          <button class="btn" id="reset-prog">Reset progress</button>
+        </div>
+        <p class="keys">
+          <kbd>Space</kbd> flip · <kbd>←</kbd> <kbd>→</kbd> move · <kbd>K</kbd> know it · <kbd>R</kbd> review again
+        </p>
       </div>
-
-      <div class="controls">
-        <button class="btn" id="prev">← Prev</button>
-        <button class="btn" id="next">Next →</button>
-        <button class="btn know" id="know">✓ Know it</button>
-        <button class="btn again" id="again">↻ Again</button>
-        <div class="grow"></div>
-        <button class="btn" id="shuffle">Shuffle</button>
-        <button class="btn" id="reset-prog">Reset progress</button>
-      </div>
-      <p class="keys">
-        <kbd>Space</kbd> flip · <kbd>←</kbd> <kbd>→</kbd> move · <kbd>K</kbd> know it · <kbd>R</kbd> review again
-      </p>
-    </div>
+    </section>
   </section>
 
-  <!-- ----------------------------- PROJECT ------------------------------ -->
-  <section id="view-project" class="view is-hidden">
-    <div class="rm-head">
-      <div>
-        <h1 class="rm-title">TRACKHAWK <span>2.0</span></h1>
-        <p class="rm-sub">JS toy → Java artifact · 3 weeks · ~44 focused hours</p>
-      </div>
-      <div class="rm-window">Mon 12 Oct → Sun 1 Nov 2026</div>
-    </div>
-
-    <div class="rm-progress">
-      <div class="rm-bar"><span id="rm-fill"></span></div>
-      <span class="rm-count" id="rm-count">0 / 0</span>
-    </div>
-
+  <!-- ------------------------------ PROJECT ------------------------------ -->
+  <section id="view-project" class="view is-hidden x">
+    <section class="x-card x-hero x-proj" style="display:block">
+      <h2>TrackHawk 2.0: from JS toy to Java artifact</h2>
+      <div class="x-row2"><p id="x-pw"></p><b class="x-num" style="font-size:36px" id="x-pc"></b></div>
+      <div class="x-bar"><i id="x-pb"></i></div>
+    </section>
     <div class="ladder" id="ladder"></div>
-
-    <section class="panel">
-      <h2 class="ptitle">The three weeks</h2>
-      <p class="phint">Evenings ≈ 2h, weekends ≈ 4h. The dashed bar is a stretch — the first thing you cut.</p>
-      <div class="gantt" id="gantt"></div>
-      <div class="rm-weeks" id="rm-weeks"></div>
-      <div class="miles" id="miles"></div>
+    <section class="x-card">
+      <h2><svg class="x-i" aria-hidden="true"><use href="#x-i-book"/></svg>BEFORE YOU START<small id="x-pgn"></small></h2>
+      <div class="x-bar"><i id="x-pgb"></i></div>
     </section>
-
-    <div class="phases" id="phases"></div>
-
-    <section class="panel">
-      <h2 class="ptitle">Slip rules — decided now, not at 11pm</h2>
-      <p class="phint">Something will overrun. Cut in this order, and never renegotiate mid-week.</p>
-      <div class="cuts">
-        <div class="cut"><b>cut 1st</b><span>PIT mutation testing</span></div>
-        <div class="cut"><b>cut 2nd</b><span>Wiring the PWA to the API</span></div>
-        <div class="cut"><b>cut 3rd</b><span>Cloud deploy — compose is fine</span></div>
-        <div class="cut never"><b>never cut</b><span>Tests · CI · Known-limitations README · Phase 4 locking</span></div>
+    <p class="x-why">By session 33 you have finished Spring Boot, REST and JPA, so you can build the backend without
+      stopping to learn it. It also keeps January clear for your interview goal. There is no fixed date, so it cannot be missed.</p>
+    <section class="x-card">
+      <h2><svg class="x-i" aria-hidden="true"><use href="#x-i-book"/></svg>WHEN EACH PHASE OPENS</h2>
+      <div class="x-steps" id="x-psched"></div>
+    </section>
+    <div class="x-phs" id="x-phs"></div>
+    <section class="x-card">
+      <h2><svg class="x-i" aria-hidden="true"><use href="#x-i-tool"/></svg>SLIP RULES</h2>
+      <div class="x-cuts">
+        <div><b>Cut first</b>PIT mutation testing</div>
+        <div><b>Cut second</b>Wiring the PWA to the API</div>
+        <div><b>Cut third</b>Cloud deploy, compose is fine</div>
+        <div><b>Never cut</b>Tests, CI, known-limitations README, Phase 4 locking</div>
       </div>
     </section>
-
-    <section class="panel">
-      <h2 class="ptitle" style="color:var(--marker)">The one that isn't optional</h2>
-      <p class="phint">
-        The project earns you the conversation — it cannot earn you the invite.
-        If these stay empty, the roadmap succeeded and the job hunt didn't.
-      </p>
-      <div class="apps" id="apps"></div>
+    <section class="x-card" style="margin-top:12px">
+      <h2><svg class="x-i" aria-hidden="true"><use href="#x-i-send"/></svg>FIVE APPLICATIONS A WEEK</h2>
+      <p class="x-none">The project earns you the conversation, not the invite. Keep applying while you build.</p>
+      <div id="x-pa"></div>
     </section>
   </section>
 
-  <!-- ---------------------------- STUDY RUNWAY ---------------------------- -->
-  <section id="view-runway" class="view is-hidden">
-    <div id="rw-root"></div>
-  </section>
-
-  <section id="view-playbook" class="view is-hidden">
-    <div id="playbookMount"></div>
+  <!-- ------------------------------- READ -------------------------------- -->
+  <section id="view-read" class="view is-hidden x">
+    <section class="x-lib">
+      <header>
+        <div><h2 class="x-title">Reading corner</h2><p id="x-rsum"></p></div>
+        <b class="x-num"><span id="x-rdone"></span><span style="font-size:20px;color:#dbe1ff" id="x-rtot"></span></b>
+      </header>
+      <div class="x-room" id="x-room">
+        <div class="x-racks" id="x-racks"></div>
+        <div class="x-nook">
+          <div class="x-frame"><b id="x-fr1"></b><span id="x-fr2"></span></div>
+          <svg class="x-furn" viewBox="0 0 236 250" aria-hidden="true"><g stroke-linecap="round" stroke-linejoin="round"><path d="M20 98 34 238M104 160l6 78M27 150q42-12 78 8" stroke="#6b4426" stroke-width="8" fill="none"/><path d="M20 98q10-5 22-3l10 92-24 5z" fill="#d8bd8c" stroke="#6b4426" stroke-width="4"/><path d="M28 190l78-5 4 13-79 7z" fill="#e4cc9e" stroke="#6b4426" stroke-width="4"/><path d="M26 112l18-3M28 126l18-3M29 140l19-3M31 154l19-3M33 168l18-3" stroke="#b7935c" stroke-width="2"/><path d="M52 200 58 238" stroke="#54351d" stroke-width="7"/></g><path d="M136 158 208 236M206 158 134 236" stroke="#2f6068" stroke-width="8" stroke-linecap="round"/><rect x="122" y="140" width="98" height="19" rx="3" fill="#3d7a82"/><rect x="118" y="134" width="106" height="8" rx="3" fill="#4f929a"/><circle cx="171" cy="150" r="2.6" fill="#e8c27a"/><path d="M126 133q11-6 20 0 9-6 20 0z" fill="#f7efdc" stroke="#b9a87f"/></svg>
+          <button class="x-lamp" id="x-lamp" aria-label="Turn the lamp on or off" aria-pressed="true"><svg viewBox="0 0 92 96" width="100%" height="100%" aria-hidden="true"><ellipse cx="46" cy="92" rx="17" ry="4" fill="#a9783a"/><path d="M46 90V48" stroke="#c8954c" stroke-width="7"/><path id="x-shade" d="M8 50C10 12 82 12 84 50q-38 9-76 0z" fill="#fff3cf"/><path d="M8 50q38 9 76 0" stroke="#e0b765" stroke-width="2" fill="none"/></svg></button>
+          <div class="x-lad" id="x-lad"><div class="x-steps2" id="x-steps2"></div></div>
+        </div>
+      </div>
+      <p class="x-hint">Tap a book to pull it out. Books you are reading move to the ladder. Tap the lamp to dim the room.</p>
+    </section>
+    <div class="x-two">
+      <section class="x-card"><h2><svg class="x-i" aria-hidden="true"><use href="#x-i-shelf"/></svg>SHELVES</h2><div class="x-shs" id="x-shs"></div></section>
+      <section class="x-card x-det" id="x-det"></section>
+    </div>
+    <section class="x-card" style="margin-top:12px"><h2><svg class="x-i" aria-hidden="true"><use href="#x-i-spark"/></svg>READING TIPS</h2><div id="x-tips"></div></section>
   </section>
 </div>
 
 <!-- ============================= MODALS ============================= -->
 <div class="veil is-hidden" id="veil"></div>
+<div class="x" id="x-sheet" role="dialog" aria-label="Book" hidden></div>
 
 <div class="modal is-hidden" id="job-modal">
   <div class="mhead"><h2 id="job-title">Add a job</h2><button class="icon-btn" data-close>×</button></div>
@@ -553,6 +672,11 @@
 <div class="modal is-hidden" id="settings-modal">
   <div class="mhead"><h2>Settings</h2><button class="icon-btn" data-close>×</button></div>
   <div class="mbody">
+    <div class="x x-look"><b>Look</b>
+      <div class="x-seg" id="x-look">
+        <button data-look="fit">Best fit</button><button data-look="navy">All navy</button><button data-look="neon">All neon</button>
+      </div>
+      <p>Best fit uses navy for Study and Read, and neon for Job Hunter and Project. Saved on this device.</p></div>
     <div id="settings-info" class="settings-info"></div>
     <div class="mfoot wrap">
       <button class="btn" id="force-pull">Pull now</button>
@@ -565,13 +689,16 @@
 
 <div id="toast" class="toast is-hidden"></div>
 
-<script src="js/core.js?v=29"></script>
-<script src="js/jobs.js?v=29"></script>
-<script src="js/cards.js?v=29"></script>
-<script src="js/roadmap.js?v=29"></script>
-<script src="js/runway.js?v=29"></script>
-<script src="js/playbook.js?v=29"></script>
-<script src="js/main.js?v=29"></script>
+<script src="js/core.js?v=30"></script>
+<script src="js/jobs.js?v=30"></script>
+<script src="js/cards.js?v=30"></script>
+<script src="js/roadmap.js?v=30"></script>
+<script src="js/runway.js?v=30"></script>
+<script src="js/playbook.js?v=30"></script>
+<script src="js/books.js?v=30"></script>
+<script src="js/read.js?v=30"></script>
+<script src="js/today.js?v=30"></script>
+<script src="js/main.js?v=30"></script>
 <script>
   if ("serviceWorker" in navigator) {
     /* A new build changes every ?v= on the page, so the browser HTTP cache and the
@@ -583,7 +710,7 @@
     navigator.serviceWorker.addEventListener("controllerchange", () => {
       if (swapped) return; swapped = true; location.reload();
     });
-    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=29")
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=30")
       .then(reg => { reg.update(); setInterval(() => reg.update(), 60 * 60 * 1000); })
       .catch(() => {}));
   }
