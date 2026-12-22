@@ -23,7 +23,8 @@ const TODAY = (() => {
   function hero() {
     const n = RUNWAY.selected(), cur = RUNWAY.current(), pct = RUNWAY.comp(n), role = RUNWAY.role(n);
     const round = 2 * Math.PI * 49;
-    $("#x-hd").textContent = new Date().toLocaleDateString("en-GB", {weekday: "long", day: "numeric", month: "long", year: "numeric"});
+    $("#x-hd").textContent = new Date().toLocaleDateString("en-GB",
+      innerWidth > 600 ? {weekday: "long", day: "numeric", month: "long", year: "numeric"} : {weekday: "short", day: "numeric", month: "short"});
     $("#x-ht").textContent = `Session ${n}: ${RUNWAY.title(n)}`;
     $("#x-hr").textContent = role.name;
     $("#x-hr").style.setProperty("--x-c", role.color);
@@ -42,7 +43,7 @@ const TODAY = (() => {
     $("#x-apps").textContent = n;
     $("#x-fill").style.height = Math.min(100, n / GOAL_APPS * 100) + "%";
     $("#x-apw").textContent = RUNWAY.current() < RUNWAY.applyFrom && !n
-      ? `Starts at session ${RUNWAY.applyFrom}` : "This week, from your board";
+      ? `Starts at session ${RUNWAY.applyFrom}` : "This week";
   }
 
   function studied() {
@@ -58,7 +59,7 @@ const TODAY = (() => {
     const core = RUNWAY.coreTarget, total = RUNWAY.problemTotal, left = daysToGoal();
     $("#x-ncp").textContent = all >= core
       ? `Core ${core} done, ${Math.max(0, total - all)} to go`
-      : `${all} of ${total} so far. For the core ${core} by ${short(RUNWAY.goal())}: ${((core - all) / Math.max(1, left)).toFixed(1)} a day`;
+      : `${all} of ${total} done. ${((core - all) / Math.max(1, left)).toFixed(1)} a day reaches ${core} by ${short(RUNWAY.goal())}`;
   }
 
   function habits() {

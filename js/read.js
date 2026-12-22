@@ -63,21 +63,21 @@ const READ = (() => {
 
   /* ------------------------------------------------------------- render */
   function racks(width) {
-    const gap = innerWidth > 860 ? 3 : 2, rows = [[]];
+    const small = innerWidth <= 600, gap = innerWidth > 860 ? 3 : 2, rows = [[]];
     let used = 0;
     LIST.forEach((b, n) => {
-      const len = b.title.length, wide = len > 21, w = wide ? 43 : 30;
+      const len = b.title.length, wide = len > 21, w = wide ? (small ? 36 : 43) : small ? 26 : 30;
       if (used + w + gap > width) { rows.push([]); used = 0; }
       used += w + gap;
       const v = status(b.id), chars = wide ? len / 2 + 5 : len;
-      const h = Math.min(188, Math.max(118, chars * 7.9 + 30 + (b.shelf * 7 + b.i * 13) % 4 * 8));
+      const h = Math.min(188, Math.max(118, chars * 7.9 + 30 + (b.shelf * 7 + b.i * 13) % 4 * 8)) * (small ? .85 : 1);
       rows[rows.length - 1].push(`<button class="x-bs x-s${v}${open === b.id ? " x-out" : ""}" id="x-sp-${b.id}" data-open="${b.id}"
         style="--x-c:${b.colour};--x-w:${w}px;--x-n:${n};--x-h:${h}px${flying === b.id && v !== 1 ? ";opacity:0" : ""}"
         aria-label="${esc(b.title)}, ${WORDS[v]}"><span>${esc(b.title)}</span></button>`);
     });
     const plant = `<svg class="x-plant" viewBox="0 0 54 92" aria-hidden="true"><path d="M27 60C10 48 6 30 9 14c12 8 18 24 18 46C27 38 34 18 47 12c2 20-6 38-20 48M27 60C24 40 24 20 28 4c7 16 6 38-1 56" fill="#4f9a68"/><path d="M12 60h30l-5 32H17z" fill="#d98a5b"/></svg>`;
     $("#x-racks").innerHTML = rows.map((r, i) =>
-      `<div class="x-rk">${r.join("")}${i === rows.length - 1 && width - used > 58 ? plant : ""}</div>`).join("");
+      `<div class="x-rk">${r.join("")}${i === rows.length - 1 && width - used > 64 ? plant : ""}</div>`).join("");
   }
 
   function render() {

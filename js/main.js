@@ -138,6 +138,8 @@ const UI = (() => {
     ["board", "insights", "library", "playbook"].forEach(s => $("#sub-" + s).classList.toggle("is-hidden", s !== at.jobs));
     ["#search", "#add-job"].forEach(s => $(s).classList.toggle("is-hidden", at.jobs === "playbook"));
 
+    $("#view-jobs").dataset.sub = at.jobs;      // css/phone.css shows the search only on the board
+
     $$("#studytabs .subtab").forEach(x => x.classList.toggle("is-active", x.dataset.sub === at.study));
     /* hidden whenever it is off screen: the flashcard shortcuts check this */
     $("#view-cards").classList.toggle("is-hidden", view !== "runway" || at.study !== "cards");

@@ -1,0 +1,290 @@
+/* TrackHawk: the phone layout (600px and below). Only phones see this file's
+   rules; tablets and desktops keep style.css + screens.css untouched.
+   Everything sits under #app so it also wins over the styles that
+   js/runway.js and js/playbook.js add to the page.                           */
+
+.x-tabrow{display:contents}             /* phones give the four tabs their own bar */
+.x-fold,.x-pnote{display:none}
+.rw-more[open]>summary{display:none}
+
+@media(max-width:600px){
+
+/* ------------------------------ frame ------------------------------ */
+body{-webkit-tap-highlight-color:transparent}
+#app .topbar{padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px;background:#0a0a0c;border-color:#1c1c24}
+#app .brand-name{font-size:17px}
+#app .hawk{width:9px;height:9px}
+#app .icon-btn{width:36px;height:36px;min-height:0;padding:0;border:0;background:none;color:#a0a0ae;display:grid;place-items:center}
+#app .view{padding:12px 12px calc(96px + env(safe-area-inset-bottom,0px))}
+#app #view-cards{padding:0}
+
+/* sub-tabs: one slim segmented bar */
+#app #subtabs{gap:8px;margin-bottom:10px}
+#app .x-tabrow,#app #studytabs{display:flex;flex:1 1 100%;flex-wrap:nowrap;gap:0;padding:3px;margin-bottom:12px;border:1px solid #2a2a34;border-radius:13px;background:rgba(10,10,12,.55)}
+#app .subtab{flex:1 1 auto;min-height:34px;padding:0 6px;border:0;border-radius:10px;background:none;font-size:11px;letter-spacing:.04em}
+#app .subtab.is-active{background:#c8ff32}
+
+/* footer: slimmer, with the page fading out behind it */
+#app .tabs{left:14px;right:14px;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:4px;border-radius:20px;box-shadow:0 10px 30px #000a}
+#app .tabs::before{content:"";position:fixed;z-index:-1;left:0;right:0;bottom:0;height:calc(92px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,#070710 72%);pointer-events:none}
+#app .tabs::after{content:"";position:absolute;z-index:-1;inset:-1px;border-radius:inherit;border:1px solid var(--x-edge);background:var(--x-nav)}
+#app .tab{min-height:48px;gap:2px;border-radius:16px;font-size:11px;letter-spacing:.01em}
+#app .tab .x-i{width:20px;height:20px;stroke-width:1.7}
+#app .tab.is-active{box-shadow:none}
+.toast{bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+
+/* ------------------------------ cards ------------------------------ */
+#app .x,#app .x-sheet{font-size:14.5px}
+#app .x-grid,#app .x-phs{gap:10px}
+#app .x-card,#app #rw-tasks .rw-card,#app #rw-write .rw-card,#app .rw-card,#app .rw-runway{border-radius:16px;padding:14px;box-shadow:none}
+#app .x-card h2{gap:8px;margin-bottom:10px;font-size:11px;letter-spacing:.07em}
+#app .x-card h2 svg{width:22px;height:22px;padding:4.5px;border-radius:7px}
+#app .x-card h2 small{font-size:11px}
+#app .x-mono{font-size:11px}
+#app .x-none{font-size:13px}
+#app .x-bar{height:6px;margin-top:10px}
+#app .x-link{min-height:36px;margin:2px 0 -8px;font-size:12.5px;text-decoration:none}
+#app .x-link::after{content:" ›"}
+#app .x-sec{font-size:17px;margin:20px 0 10px}
+
+/* ------------------------------ session ------------------------------ */
+/* date and arrows, then title and ring, then why it matters */
+#app #x-today .x-hero{grid-template-columns:minmax(0,1fr) auto 66px;grid-template-areas:"date arr arr" "title title ring" "why why why";gap:4px 14px;padding:12px 14px 14px;border-radius:18px;align-items:center}
+#app #x-today .x-hero>div:first-child{display:contents}
+#app #x-hd{grid-area:date;white-space:nowrap}
+#app #x-ht{grid-area:title;font-size:19px;line-height:1.22;letter-spacing:-.01em;margin:0;align-self:center}
+#app #x-today .x-ring{grid-area:ring;width:66px;height:66px}
+#app #x-today .x-ring .x-num{font-size:19px}
+#app #x-today .x-ring span{font-size:10px}
+#app #x-hr{display:none}
+#app #x-hw{grid-area:why;margin:6px 0 0;padding-top:9px;border-top:1px solid #ffffff24;font-size:12.5px;line-height:1.4}
+#app #x-arr{grid-area:arr;justify-content:flex-end;margin:0 -6px 0 0;gap:4px;flex-wrap:nowrap}
+#app #x-arr button{min-width:36px;min-height:36px;padding:0 10px;border:0;background:#ffffff1a;font-size:13px}
+#app #x-arr button[data-step="0"]{order:-1;font-size:12px}
+
+/* task list: full-width text, quiet buttons */
+#app .rw-tasks{margin:0}
+#app .rw-grp{margin:10px 0 0;padding:10px 0 4px;font-size:10px}
+#app .rw-grp:first-child{margin:0;padding-top:0}
+#app .rw-tasks li{gap:10px;padding:11px 32px 11px 0;min-height:46px;border-top:1px solid #ffffff10}
+#app .rw-tasks li.rw-grp{min-height:0}
+#app .rw-flag{position:absolute;left:-14px;top:10px;bottom:10px;border-radius:0 3px 3px 0}
+#app .rw-box{width:20px;height:20px;border-radius:50%;margin-top:0}
+#app .rw-tasks li.on .rw-box:after{left:6px;top:2.5px;width:4.5px;height:9px}
+#app .rw-tasks li .rw-tl,#app .rw-tasks li.main .rw-tl{font-size:14px;line-height:1.42;font-weight:500;color:var(--paper)}
+#app .rw-tasks li.on .rw-tl{color:var(--k4);font-weight:400}
+#app .rw-run{position:relative;width:32px;height:32px;margin:-6px 0;padding:0;align-self:flex-start;border:0;border-radius:50%;background:#ffffff12;color:var(--paper);font-size:10px;margin-right:4px}
+#app .rw-run.on{background:var(--lime);color:var(--canvas)}
+#app .rw-mv{right:-6px;top:5px;width:34px;height:34px;transform:none;opacity:.6;border:0;background:none;font-size:14px}
+#app .rw-tl .rw-pc{display:flex;gap:10px;margin:8px 0 0;padding:0;border:0;background:none;font-size:12px;white-space:nowrap}
+#app .rw-tl .rw-pc button{min-width:30px;min-height:30px;padding:0 11px;border-radius:99px;font-size:12px}
+#app .rw-pop{max-width:calc(100vw - 52px)}
+
+/* the two small counters */
+#app .x-apps,#app .x-neet{padding:14px}
+#app .x-glass{gap:11px}
+#app .x-jar{width:26px;height:62px;border-width:1.5px;border-radius:3px 3px 9px 9px}
+#app .x-hug{font-size:30px}
+#app .x-hug small{font-size:14px}
+#app .x-add{min-height:34px;margin-top:7px;padding:0 13px;font-size:12.5px}
+#app .x-card>p.x-mono{margin-top:10px;line-height:1.5}
+#app .x-neet .x-bar{margin-top:14px}
+
+/* studied today: label left, time right, bar below */
+#app .x-day{display:grid;grid-template-columns:auto 1fr;align-items:center}
+#app .x-day h2{margin:0}
+#app .x-day .x-num{font-size:25px;text-align:right}
+#app .x-day .x-num small{font-size:13px}
+#app .x-day .x-bar{grid-column:1/-1}
+
+/* list rows */
+#app .x-ln{gap:11px;min-height:46px;padding:7px 0}
+#app .x-ln b,#app .x-phs .x-ln b{font-size:14px;line-height:1.38}
+#app .x-o{width:21px;height:21px;border-width:1.5px}
+#app .x-o svg{width:11px;height:11px}
+#app .x [aria-pressed=true] .x-o{box-shadow:none}
+#app .x-habits .x-due{width:auto;font-size:11.5px;font-weight:500}
+#app .x-bk{gap:11px;min-height:0;padding:9px 0}
+#app .x-bk .x-cov{width:24px;height:35px}
+#app .x-bk b{font-size:14px}
+#app .x-bk b small,#app .x-nudge small{font-size:12px}
+#app .x-fin{min-height:32px;padding:0 12px;font-size:12px}
+#app .x-nudge li{padding:0}
+#app .x-nudge button{min-height:46px;font-size:14px}
+#app .x-capt textarea{min-height:66px;padding:9px 11px;border-radius:11px;font-size:14px}
+#app .x-capt .x-foot{margin-top:8px}
+#app .x-capt .x-foot p{font-size:12px}
+#app .x-gob{min-height:36px;padding:0 16px;font-size:13px;box-shadow:none}
+#app #x-sorted div{font-size:13px}
+#app .x-tag{font-size:11.5px;padding:3px 9px}
+#app #rw-write .rw-wrap{gap:10px}
+#app #rw-write .rw-card{margin:0}
+#app #rw-tasks .rw-card{height:auto;margin:0;padding-bottom:8px}
+
+/* ------------------------------ dashboard ------------------------------ */
+#app .rw-card{margin-bottom:10px}
+#app .rw-card[style]{margin-top:10px!important}
+#app .rw-card h3{font-size:10.5px;letter-spacing:.09em;margin-bottom:9px}
+#app .rw-eyebrow{font-size:10.5px;letter-spacing:.01em;text-transform:none;line-height:1.45}
+#app .rw-rtop{display:grid;grid-template-columns:1fr auto auto;gap:3px 10px;margin-bottom:10px}
+#app .rw-rtop h2{font-size:16px}
+#app .rw-rtop .sub{grid-area:2/1/3/-1}
+#app .rw-rtop .pct{grid-area:1/3;font-size:20px;margin:0}
+#app .rw-rtop .rw-flame{grid-area:1/2}
+#app .rw-legend{gap:6px 13px}
+#app .rw-legend span[style]{margin:0!important;line-height:1.45}
+#app .rw-trleg{gap:6px 14px;align-items:center}
+#app .rw-lens>span{display:none}
+#app .rw-lens{gap:5px;margin:4px 0 10px}
+#app .rw-lens button{font-size:10.5px;padding:5px 9px;gap:5px;letter-spacing:0}
+#app #x-dgrid{gap:10px;margin:10px 0}
+#app .x-cols{height:70px;gap:7px;margin-top:0}
+#app .x-cols div{font-size:11px}
+#app #x-dgrid .x-tl{gap:8px}
+#app .x-tl div{padding:9px 11px;border-radius:11px;font-size:11.5px}
+#app .x-tl .x-num{font-size:21px;margin-bottom:3px}
+#app .x-pl{grid-template-columns:70px 1fr 18px;min-height:27px;font-size:13px}
+#app .x-pl .x-bar{margin:0}
+#app .rw-call{padding:12px 14px;border-radius:14px;margin:0 0 10px;gap:10px}
+#app .rw-call .tx{font-size:13px;line-height:1.45}
+#app .rw-call .st{display:none}
+#app .rw-tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}
+#app .rw-tile{padding:10px 11px;border-radius:13px}
+#app .rw-tile .k{font-size:9px;letter-spacing:.05em;white-space:nowrap}
+#app .rw-tile .v{font-size:20px;margin-top:5px}
+#app .rw-tile .v small{font-size:10px}
+#app .rw-two{gap:0}
+#app .rw-kv{gap:8px}
+#app .rw-kv .c{padding:9px 11px}
+#app .rw-kv .v{font-size:16px}
+#app .rw-3{gap:10px;margin-top:10px}
+#app .rw-more,#app .rw-all{margin-top:10px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+#app .rw-more>summary,#app .rw-all>summary{display:flex;align-items:center;min-height:48px;padding:0 14px;font-size:13.5px;font-weight:700;list-style:none;cursor:pointer}
+#app .rw-more>summary::-webkit-details-marker{display:none}
+#app .rw-more>summary::after,#app .rw-all>summary::after{content:"Show";margin-left:auto;color:var(--lime);font-size:12.5px;font-weight:500}
+#app .rw-more[open]>summary::after,#app .rw-all[open]>summary::after{content:"Hide"}
+#app .rw-more .rw-card{margin:0!important;border:0;border-top:1px solid var(--line);border-radius:0;background:none}
+#app .rw-more .rw-3{gap:0;margin:0}
+
+/* ------------------------------ flashcards ------------------------------ */
+#app #view-cards .subtabs{gap:7px;margin-bottom:10px}
+#app .deck-select{flex:1 1 55%;min-height:38px;padding:0 10px;font-size:14px}
+#app #view-cards .subtabs .btn{min-height:36px;padding:0 10px;font-size:12px;border-radius:10px}
+#app #view-cards .subtabs .grow{display:none}
+#app #import-cards{flex:1 1 auto!important}
+#app .flashcard{min-height:max(340px,calc(100dvh - 430px))}
+#app .face{border-radius:18px}
+#app .controls{gap:8px;margin-top:12px}
+#app .controls .btn{min-height:42px;padding:0;border-radius:12px;font-size:13.5px}
+#app #shuffle,#app #reset-prog{min-height:34px;border:0;background:none;color:var(--mute);font-size:12.5px}
+
+/* ------------------------------ job hunter ------------------------------ */
+#app #view-jobs .search{flex:1 1 0;min-height:40px;margin:0;font-size:14px;border-radius:12px}
+#app .x-tabrow{margin-bottom:2px}
+#app .x-tabrow .grow{display:none}
+#app #subtabs .btn{flex:none;min-height:40px;padding:0 16px;border-radius:12px;font-size:13.5px}
+#app #view-jobs:not([data-sub=board]) #search,#app #view-jobs:not([data-sub=board]) #add-job{display:none}
+#app .stage-picker{gap:6px}
+#app .stage-picker .chip{min-height:36px;padding:0 4px;font-size:10.5px;letter-spacing:0;border-radius:11px}
+#app .jc-role{font-size:14.5px}
+#app .panel{padding:14px;border-radius:16px}
+#app .panel h2{font-size:15px}
+#app .kpis,#app .kpis.four{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#app .kpi{padding:10px}
+#app .kpi b{font-size:18px}
+#app .chips .chip{padding:7px 11px;font-size:10.5px}
+#app .chips .btn{min-height:32px;padding:0 13px;font-size:12px}
+#app .thpb-panel{padding:14px}
+#app .thpb-axes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#app .thpb-axis{min-width:0;padding:9px 10px}
+#app .thpb-axis>*{letter-spacing:.02em}
+#app .thpb-card{gap:11px;padding:13px;margin-bottom:8px;border-radius:13px}
+#app .thpb-title{font-size:14px}
+#app .thpb-detail,#app .thpb-gsub{font-size:12.5px;line-height:1.5}
+#app .thpb-detail{font-family:'Space Grotesk',sans-serif}
+#app .thpb-head{gap:5px 7px}
+#app .thpb-chip{font-size:9px;white-space:nowrap}
+#app .thpb-foot{gap:7px;margin-top:9px}
+#app .thpb-status,#app .thpb-btn{font-size:11px;padding:6px 9px}
+#app .thpb-box{width:21px;height:21px}
+#app .thpb-badge{white-space:nowrap}
+
+/* ------------------------------ project ------------------------------ */
+#app .x-proj{padding:16px}
+#app .x-proj h2{font-size:21px;line-height:1.2;letter-spacing:-.01em}
+#app .x-proj p{font-size:13px;flex:1}
+#app .x-proj .x-row2{flex-wrap:nowrap;gap:14px;margin-top:8px}
+#app #x-pc{font-size:22px!important;white-space:nowrap}
+#app .x-proj .x-bar{height:7px}
+#app #view-project .ladder{display:grid;gap:0;margin:10px 0;border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden}
+#app .rung{display:flex;align-items:center;gap:12px;padding:8px 14px;border:0;border-radius:0;background:none}
+#app .rung+.rung{border-top:1px solid #ffffff0d}
+#app .rung b{font-size:13.5px;width:26px}
+#app .rung span{font-size:12.5px}
+#app .x-why{margin:10px 2px;font-size:13px;line-height:1.5;color:var(--x-mute)}
+#app .x-when{display:none}                /* each phase card says when it opens */
+#app .x-phs{margin:10px 0}
+#app .x-phs .x-card{position:relative;padding:12px 14px;border-top:1px solid var(--x-edge);border-left:3px solid var(--x-c)}
+#app .x-phs .x-top{font-size:11.5px;margin:0 30px 3px 0}
+#app .x-phs h3{font-size:15.5px;margin-right:30px}
+#app .x-phs .x-card>p{font-size:12px;margin:3px 0 4px}
+#app .x-pnote{display:block;color:var(--x-mute)}
+#app .x-phs code{font-size:12.5px}
+#app .x-fold{display:block;position:absolute;inset:0 0 auto;height:74px;width:100%;z-index:1}
+#app .x-fold::after{content:"";position:absolute;right:18px;top:26px;width:8px;height:8px;border:solid var(--x-mute);border-width:0 1.8px 1.8px 0;transform:rotate(-135deg);transition:transform .2s}
+#app .x-shut .x-fold::after{top:21px;transform:rotate(45deg)}
+#app .x-shut .x-fold{height:100%}
+#app .x-shut .x-ln{display:none}
+#app .x-cuts{grid-template-columns:minmax(0,1fr);gap:8px;font-size:13px}
+#app .x-cuts div{display:grid;grid-template-columns:86px 1fr;gap:10px}
+#app .x-dw{flex-wrap:nowrap;justify-content:space-between;gap:2px;font-size:13px}
+
+/* ------------------------------ read ------------------------------ */
+#app .x-lib{border-radius:18px}
+#app .x-lib header{padding:13px 14px 9px;align-items:center}
+#app .x-lib .x-title{font-size:19px}
+#app .x-lib header p{font-size:12px;margin-top:3px}
+#app .x-lib header .x-num{font-size:26px}
+#app .x-lib header .x-num span+span{font-size:13px!important}
+#app .x-nook{min-height:228px}
+#app .x-lad{width:146px;bottom:16px}
+#app .x-stp{height:46px;border-bottom-width:7px}
+#app .x-flatb{min-height:35px;padding:2px 8px 2px 12px;font-size:11.5px}
+#app .x-nook::before{height:36px}
+#app .x-rk{height:166px;border-bottom-width:9px;margin-bottom:7px}
+#app .x-rk::after{bottom:-9px}
+#app .x-bs{font-size:12px}
+#app .x-plant{width:42px;height:72px}
+#app .x-lib .x-hint{padding:8px 14px 12px;font-size:12px;line-height:1.45}
+#app .x-two{gap:10px;margin-top:10px}
+#app .x-shs{gap:6px}
+#app .x-sh{grid-template-columns:4px minmax(0,1fr);gap:9px;min-height:46px;padding:6px 9px;font-size:12.5px;border-radius:10px}
+#app .x-sh i{height:26px}
+#app .x-sh small{font-size:11px}
+#app .x-det h3{font-size:17px}
+#app .x-det>p{font-size:12.5px;margin-bottom:6px}
+#app .x-book{display:block;position:relative;padding:12px 0}
+#app .x-book b{display:block;padding-right:92px;font-size:14px;line-height:1.3}
+#app .x-book small{padding-right:92px;font-size:12px}
+#app .x-book p{font-size:13px;line-height:1.45}
+#app .x-book em{font-size:12px}
+#app .x-stt{position:absolute;right:0;top:12px;min-width:78px;min-height:32px;padding:0 10px;font-size:12px}
+#app #x-tips{gap:11px}
+#app #x-tips b{font-size:13.5px}
+#app #x-tips p{font-size:12.5px;line-height:1.45}
+#x-sheet{padding:15px;border-radius:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+#x-sheet h3{font-size:17px}
+#x-sheet small{font-size:12.5px}
+#x-sheet p{font-size:14px}
+#x-sheet em{font-size:13px}
+#x-sheet .x-t{grid-template-columns:36px minmax(0,1fr) 36px}
+#x-sheet .x-cov{width:36px;height:52px}
+#x-sheet .x-x{width:36px;height:36px;font-size:19px}
+#x-sheet .x-seg button{min-height:40px;font-size:13px}
+}
+
+/* narrow phones: a touch tighter still */
+@media(max-width:350px){
+#app .subtab{font-size:10px;padding:0 3px}
+#app #x-ht{font-size:17px}
+}

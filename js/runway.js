@@ -446,7 +446,7 @@ const RUNWAY = (() => {
       font:600 11px/1 'Space Grotesk',sans-serif;padding:5px 7px;cursor:pointer;transition:.15s}
     .rw-tasks li:hover .rw-mv,.rw-tasks li:focus-within .rw-mv{opacity:1}
     .rw-mv:hover{color:var(--paper);border-color:var(--cyan)}
-    @media(hover:none){.rw-mv{opacity:.75}.rw-tasks li{padding-right:42px}}
+    @media(hover:none){.rw-mv{opacity:.75}}
     .rw-tasks li.moved{border-left:2px solid var(--cyan)}
     .rw-from{font:600 10px/1 'JetBrains Mono',monospace;color:var(--cyan);opacity:.85;margin-left:7px;white-space:nowrap}
     .rw-tasks li.rw-gone{opacity:.4}
@@ -1320,7 +1320,7 @@ const RUNWAY = (() => {
         <div class="rw-trseg">${seg("sdet","SDET · "+SESSIONS.filter(d=>roleOf(d).k!=="d").length)}${seg("full","Full · "+LAST)}</div></div>
       <div class="rw-eyebrow" style="margin:6px 0 8px">Sessions finished over time · from your ticks</div>
       <div class="rw-trbox">${svg}<div class="rw-ttip"></div></div>
-      <div class="rw-trhint">Hover or slide along the line \u00b7 tap a step to open that session</div>
+      <div class="rw-trhint">${matchMedia("(hover:none)").matches?"Slide":"Hover or slide"} along the line \u00b7 tap a step to open that session</div>
       <div class="rw-trleg"><span><i style="background:var(--lime)"></i>done ${c}/${T}</span>
         <span><i style="background:var(--mute)"></i>at your pace${eta ? " → "+fd(eta) : " — finish 1 session to see"}</span>
         <span><i style="background:var(--cyan)"></i>goal</span>${stalls.length?`<span><i style="background:#FFB02055;height:8px"></i>flat 3+ days</span>`:""}${trajNeed?`<span><i style="background:var(--amber)"></i>what it takes</span>`:""}</div>
@@ -1406,7 +1406,7 @@ const RUNWAY = (() => {
       : `<div class="rw-subtask">Nothing logged yet \u2014 jot two questions on the Session tab as you meet them.</div>`;
     const tot=(all.time.course+all.time.dsa+all.time.prep+all.time.job), etot=(td.exp.course+td.exp.dsa+td.exp.prep+td.exp.job);
     const fin = P.finish ? P.finish.toLocaleDateString(undefined,{day:"numeric",month:"short"}) : "\u2014";
-    return `<div class="rw-call"><div class="ic">${P.started?"\u2726":"\u25cb"}</div>
+    return {main: `<div class="rw-call"><div class="ic">${P.started?"\u2726":"\u25cb"}</div>
         <div class="tx"><b>${P.started?`${P.done} of ${LAST} sessions done`:"Not started yet"}</b> \u2014 ${
           P.started ? (P.finish ? `at ${P.rate.toFixed(1)} sessions a week this finishes around <b>${fin}</b>. Nothing expires; a quiet week just moves the date.`
                                 : "a few more sessions and this will project a finish date from your own pace.")
@@ -1429,7 +1429,7 @@ const RUNWAY = (() => {
             <div class="rw-pbar" style="position:relative"><i style="width:${Math.min(100,all.problems/NC_TOTAL*100)}%;background:var(--violet)"></i><b class="rw-mk" style="left:${NC_CORE/NC_TOTAL*100}%"></b></div>
             <div class="rw-wsub">${all.problems>=NC_CORE?"core 75 done \u2014 now the other 75":`core 75 by ${goalDate().toLocaleDateString(undefined,{day:"numeric",month:"short"})} \u00b7 ${NC_CORE-all.problems} to go`}</div></div></div>
         ${howHTML()}</div>
-      ${dragHTML()}
+`, more: `${dragHTML()}
       <div class="rw-card" style="margin-top:16px"><h3>Role split \u2014 sessions done by who they pay off for</h3>
         <div class="rw-eyebrow" style="margin-bottom:4px">SDET-relevant = SDET priority + both roles</div>
         ${["t","b","d","p"].map(k=>mrow(ROLE_META[k].n, ROLE_META[k].col, SESSIONS.filter(d=>roleOf(d).k===k && comp(d.n)>=0.999).length, SESSIONS.filter(d=>roleOf(d).k===k).length)).join("")}</div>
@@ -1440,7 +1440,7 @@ const RUNWAY = (() => {
           <div class="c"><div class="k">Applied</div><div class="v">${Math.max(all.applied, kanbanApplied())}</div></div>
           <div class="c"><div class="k">Resume touches</div><div class="v">${cj(0)}</div></div>
           <div class="c"><div class="k">Flashcard sessions</div><div class="v">${cj(1)}</div></div>
-          <div class="c"><div class="k">Mock interviews</div><div class="v">${cj(2)}</div></div></div></div>`;
+          <div class="c"><div class="k">Mock interviews</div><div class="v">${cj(2)}</div></div></div></div>`};
   }
 
   /* --------------------------------------------------------------- render */
@@ -1469,7 +1469,9 @@ const RUNWAY = (() => {
     } else {
       put("#rw-tasks", ""); put("#rw-write", "");
       put("#rw-top", spineHTML()+peekHTML()+trajectoryHTML());
-      put("#rw-rest", dashHTML()+`<div class="rw-3">${paceHTML()}${weekHTML()}${sessionTimeHTML()}</div>
+      const d = dashHTML(), wide = innerWidth > 600;       // phones start with the long tail folded
+      put("#rw-rest", d.main+`<details class="rw-more" ${wide || moreOpen?"open":""}><summary>More: week, pace, drag, roles</summary>${d.more}
+        <div class="rw-3">${paceHTML()}${weekHTML()}${sessionTimeHTML()}</div></details>
         <details class="rw-all" ${allOpen?"open":""}><summary>All ${LAST} sessions, in order</summary>${timelineHTML()}</details>`+eggHTML());
     }
 
@@ -1490,9 +1492,10 @@ const RUNWAY = (() => {
     if (typeof TODAY !== "undefined") TODAY.sync(view);
   }
 
-  let allOpen=false;
+  let allOpen=false, moreOpen=false;
   function wire(root) {
     root.querySelectorAll('.rw-all').forEach(d=>d.ontoggle=()=>{allOpen=d.open;});
+    root.querySelectorAll('.rw-more').forEach(d=>d.ontoggle=()=>{moreOpen=d.open;});
     root.querySelectorAll("[data-lens]").forEach(b=>b.onclick=()=>{ roleLens=b.dataset.lens; render(); });
     root.querySelectorAll("[data-run]").forEach(b=>b.onclick=ev=>{ ev.stopPropagation();
       const [act,key]=b.dataset.run.split("|"), now=Date.now(), r=rec(KEY(selected));

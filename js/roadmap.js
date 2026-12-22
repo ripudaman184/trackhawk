@@ -130,6 +130,8 @@ const ROADMAP = (() => {
     return `Opens when session ${OPENS} is done, about ${when} at ${pace >= .5 ? "your pace" : "5 sessions a week"}`;
   }
 
+  const folds = {};          // phases opened or folded by hand in this visit
+
   function render() {
     const ids = allTaskIds(), done = ids.filter(isDone).length, sessions = RUNWAY.count();
     $("#x-pw").textContent = opening(sessions);
@@ -148,13 +150,17 @@ const ROADMAP = (() => {
       <div class="x-step"><span class="x-tag" style="--x-c:${p.color}">${p.opens}</span>
         <div><b>${esc(p.name)}</b><small>${esc(p.note)}</small></div></div>`).join("");
 
+    /* phones fold the phases; the first unfinished one starts open */
+    const first = PHASES.find(p => p.tasks.some((_, i) => !isDone(`${p.id}-${i}`)));
+    const opened = p => p.id in folds ? folds[p.id] : p === first;
     $("#x-phs").innerHTML = PHASES.map(p => {
       const n = p.tasks.filter((_, i) => isDone(`${p.id}-${i}`)).length;
       const when = !p.after ? p.note : sessions >= p.after ? "Open now" : `Opens after session ${p.after}`;
       return `
-        <section class="x-card" style="--x-c:${p.color}">
+        <section class="x-card ${opened(p) ? "" : "x-shut"}" style="--x-c:${p.color}">
+          <button class="x-fold" id="pf-${p.id}" data-fold="${p.id}" aria-expanded="${opened(p)}" aria-label="${esc(p.name)}"></button>
           <div class="x-top"><span>${esc(p.tag)}</span><span>${n} of ${p.tasks.length}</span></div>
-          <h3>${esc(p.name)}</h3><p>${esc(when)}</p>
+          <h3>${esc(p.name)}</h3><p>${esc(when)}${p.after ? `<span class="x-pnote">${esc(p.note)}</span>` : ""}</p>
           ${p.tasks.map((t, i) => {
             const id = `${p.id}-${i}`;
             return `<button class="x-ln" id="pt-${id}" data-task="${id}" aria-pressed="${isDone(id)}">${check}<b>${t}</b></button>`;
@@ -168,6 +174,12 @@ const ROADMAP = (() => {
         return `<button id="pt-${id}" data-task="${id}" aria-pressed="${isDone(id)}" aria-label="Week ${w}, application ${a}">${check}</button>`;
       }).join("")}</div>`).join("");
 
+    $$("#view-project [data-fold]").forEach(el => el.onclick = () => {
+      const id = el.dataset.fold;
+      folds[id] = !opened(PHASES.find(p => p.id === id));
+      render();
+      document.getElementById(el.id).focus({preventScroll: true});
+    });
     $$("#view-project [data-task]").forEach(el => el.onclick = () => toggle(el.dataset.task));
   }
 

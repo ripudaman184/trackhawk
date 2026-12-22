@@ -11,9 +11,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<script>window.TH_BUILD="30";</script>
-<link rel="stylesheet" href="css/style.css?v=30">
-<link rel="stylesheet" href="css/screens.css?v=30">
+<script>window.TH_BUILD="31";</script>
+<link rel="stylesheet" href="css/style.css?v=31">
+<link rel="stylesheet" href="css/screens.css?v=31">
+<link rel="stylesheet" href="css/phone.css?v=31">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -29,6 +30,8 @@
   <symbol id="x-i-shelf" viewBox="0 0 24 24"><path d="M3 20h18M5 5h4v15H5zM9 8h4v12H9zM14 8l3-1 3 12-3 1z"/></symbol>
   <symbol id="x-i-graph" viewBox="0 0 24 24"><path d="M4 4v16h16M7 16h4v-4h4V7h4"/></symbol>
   <symbol id="x-i-ok" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+  <symbol id="x-i-gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></symbol>
+  <symbol id="x-i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
 </svg>
 
 <!-- ========================== LOCK / SETUP ========================== -->
@@ -93,19 +96,21 @@
 
     <div class="topbar-right">
       <span class="sync" id="sync-badge" title="Sync status">idle</span>
-      <button class="icon-btn" id="btn-settings" title="Settings">⚙</button>
-      <button class="icon-btn" id="btn-lock" title="Lock">🔒</button>
+      <button class="icon-btn" id="btn-settings" title="Settings" aria-label="Settings"><svg class="x-i" aria-hidden="true"><use href="#x-i-gear"/></svg></button>
+      <button class="icon-btn" id="btn-lock" title="Lock" aria-label="Lock"><svg class="x-i" aria-hidden="true"><use href="#x-i-lock"/></svg></button>
     </div>
   </header>
 
   <!-- ---------------------------- JOB HUNTER ---------------------------- -->
   <section id="view-jobs" class="view is-hidden">
     <div class="subtabs" id="subtabs">
-      <button class="subtab is-active" data-sub="board">Board</button>
-      <button class="subtab" data-sub="insights">Insights</button>
-      <button class="subtab" data-sub="library">Library</button>
-      <button class="subtab" data-sub="playbook">Playbook</button>
-      <div class="grow"></div>
+      <div class="x-tabrow">
+        <button class="subtab is-active" data-sub="board">Board</button>
+        <button class="subtab" data-sub="insights">Insights</button>
+        <button class="subtab" data-sub="library">Library</button>
+        <button class="subtab" data-sub="playbook">Playbook</button>
+        <div class="grow"></div>
+      </div>
       <input id="search" class="input search" type="search" placeholder="Search company, role, stack…">
       <button class="btn pink" id="add-job">+ Job</button>
     </div>
@@ -392,7 +397,7 @@
     </section>
     <p class="x-why">By session 33 you have finished Spring Boot, REST and JPA, so you can build the backend without
       stopping to learn it. It also keeps January clear for your interview goal. There is no fixed date, so it cannot be missed.</p>
-    <section class="x-card">
+    <section class="x-card x-when">
       <h2><svg class="x-i" aria-hidden="true"><use href="#x-i-book"/></svg>WHEN EACH PHASE OPENS</h2>
       <div class="x-steps" id="x-psched"></div>
     </section>
@@ -689,16 +694,16 @@
 
 <div id="toast" class="toast is-hidden"></div>
 
-<script src="js/core.js?v=30"></script>
-<script src="js/jobs.js?v=30"></script>
-<script src="js/cards.js?v=30"></script>
-<script src="js/roadmap.js?v=30"></script>
-<script src="js/runway.js?v=30"></script>
-<script src="js/playbook.js?v=30"></script>
-<script src="js/books.js?v=30"></script>
-<script src="js/read.js?v=30"></script>
-<script src="js/today.js?v=30"></script>
-<script src="js/main.js?v=30"></script>
+<script src="js/core.js?v=31"></script>
+<script src="js/jobs.js?v=31"></script>
+<script src="js/cards.js?v=31"></script>
+<script src="js/roadmap.js?v=31"></script>
+<script src="js/runway.js?v=31"></script>
+<script src="js/playbook.js?v=31"></script>
+<script src="js/books.js?v=31"></script>
+<script src="js/read.js?v=31"></script>
+<script src="js/today.js?v=31"></script>
+<script src="js/main.js?v=31"></script>
 <script>
   if ("serviceWorker" in navigator) {
     /* A new build changes every ?v= on the page, so the browser HTTP cache and the
@@ -710,7 +715,7 @@
     navigator.serviceWorker.addEventListener("controllerchange", () => {
       if (swapped) return; swapped = true; location.reload();
     });
-    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=30")
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=31")
       .then(reg => { reg.update(); setInterval(() => reg.update(), 60 * 60 * 1000); })
       .catch(() => {}));
   }
