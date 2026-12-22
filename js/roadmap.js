@@ -1,4 +1,4 @@
-/* TrackHawk — Project: the 3-week roadmap that turns this app into a Java artifact.
+/* TrackHawk — Project: the roadmap that turns this app into a Java artifact.
    Checkbox state lives in the encrypted vault (TH.data.tasks), so it syncs across
    devices exactly like jobs and cards do.                                        */
 
@@ -9,10 +9,6 @@ const ROADMAP = (() => {
   const esc = s => String(s ?? "").replace(/[&<>"']/g,
     c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 
-  /* day 0 = Mon 12 Oct 2026 */
-  const DNUM = [12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,1];
-  const WEEKS = [["Week 1","12 – 18 Oct"], ["Week 2","19 – 25 Oct"], ["Week 3","26 Oct – 1 Nov"]];
-
   const LADDER = [
     {score: "4.0", label: "today — JS, no tests",    color: "var(--rejected, #6C7080)"},
     {score: "6.5", label: "+ Spring Boot · JPA · JWT", color: "var(--s-applied)"},
@@ -21,17 +17,14 @@ const ROADMAP = (() => {
     {score: "8.5", label: "+ locking · the pitch",    color: "var(--marker)"},
   ];
 
-  const MILES = [
-    {when: "Sun 18 Oct", what: "Auth → create → list, end to end", color: "var(--s-applied)"},
-    {when: "Sun 25 Oct", what: "mvn verify green + coverage",      color: "var(--s-screen)"},
-    {when: "Sun 1 Nov", what: "Shipped · pitched · pinned",       color: "var(--marker)"},
-  ];
+  /* The project starts once this many study sessions are done (Spring Boot, REST
+     and JPA are finished by then). No calendar dates, so it can't be missed.   */
+  const OPENS = 33;
 
   const PHASES = [
     {
-      id: "p0", tag: "Phase 0 · harden", name: "Fix the JS you already shipped",
-      when: "Mon 12 – Tue 13 Oct · 2 evenings", color: "var(--violet)",
-      bar: {s: 0, e: 1, text: "Phase 0"},
+      id: "p0", tag: "Phase 0 · harden", name: "Fix the JS you already shipped", color: "var(--violet)",
+      opens: "After 33", after: 33, note: "First two evenings, plain JavaScript",
       tasks: [
         "Sanitize the card <code>idea</code> field — whitelist &lt;b&gt; only (closes the import XSS)",
         "Replace <code>Function()</code> eval with a strict JSON parser",
@@ -41,9 +34,8 @@ const ROADMAP = (() => {
       ],
     },
     {
-      id: "p1", tag: "Phase 1 · spring", name: "The Java backend",
-      when: "Wed 14 – Sun 18 Oct · 3 evenings + weekend", color: "var(--ink)",
-      bar: {s: 2, e: 6, text: "Phase 1 — entities · JPA · auth"},
+      id: "p1", tag: "Phase 1 · spring", name: "The Java backend", color: "var(--ink)",
+      opens: "Next", note: "Boot, REST and JPA are done by now. The JWT task waits for session 40",
       tasks: [
         "Initializr: Web, Data JPA, Security, Validation, Postgres, Flyway, Actuator",
         "Package structure: controller / service / repository / entity / dto / config",
@@ -51,35 +43,24 @@ const ROADMAP = (() => {
         "<code>@ControllerAdvice</code> global exception handler + validation errors as JSON",
         "JWT: token provider, auth filter, SecurityConfig, register + login",
         "Deck / Card / Document entities, full CRUD behind auth, DTOs everywhere",
-        "<b>Sunday gate:</b> curl register → login → create job → list jobs",
+        "<b>Gate:</b> curl register → login → create job → list jobs",
       ],
     },
     {
-      id: "p2", tag: "Phase 2 · tests", name: "The part that gets you hired",
-      when: "Mon 19 – Fri 23 Oct · 5 evenings", color: "var(--cyan)",
-      bar: {s: 7, e: 11, text: "Phase 2 — JUnit · Testcontainers"},
+      id: "p2", tag: "Phase 2 · tests", name: "The part that gets you hired", color: "var(--cyan)",
+      opens: "After 46", after: 46, note: "JUnit, MockMvc and Testcontainers done",
       tasks: [
         "JUnit 5 + Mockito per service — happy path <i>and</i> one failure path each",
         "Testcontainers base class: real Postgres, not H2",
         "Integration tests: auth flow, job CRUD, one 4xx path",
         "JaCoCo coverage report — meaningful, not 100%",
         "Stretch: PIT mutation testing on the service layer",
-        "<b>Sunday gate:</b> <code>mvn verify</code> green, coverage report exists",
+        "<b>Gate:</b> <code>mvn verify</code> green, coverage report exists",
       ],
     },
     {
-      id: "ps", tag: "Stretch · cut me first", name: "Wire the PWA to the API",
-      when: "Sat 24 – Sun 25 Oct · weekend", color: "var(--mute)", ghost: true,
-      bar: {s: 12, e: 13, text: "stretch", ghost: true},
-      tasks: [
-        "\"Backend mode\" adapter in <code>core.js</code> (GitHub mode stays)",
-        "Hard stop: if this rabbit-holes past Saturday lunch, abandon it",
-      ],
-    },
-    {
-      id: "p3", tag: "Phase 3 · ops", name: "Runnable by a stranger",
-      when: "Mon 26 – Tue 27 Oct · 2 evenings", color: "var(--amber)",
-      bar: {s: 14, e: 15, text: "Phase 3"},
+      id: "p3", tag: "Phase 3 · ops", name: "Runnable by a stranger", color: "var(--amber)",
+      opens: "After 48", after: 48, note: "Docker done. Actuator and CI tasks wait for sessions 55 and 57",
       tasks: [
         "Multi-stage Dockerfile",
         "docker-compose: api + postgres",
@@ -88,9 +69,8 @@ const ROADMAP = (() => {
       ],
     },
     {
-      id: "p4", tag: "Phase 4 · the hard thing", name: "One thing done properly",
-      when: "Wed 28 – Fri 30 Oct · 3 evenings", color: "var(--marker)",
-      bar: {s: 16, e: 18, text: "Phase 4"},
+      id: "p4", tag: "Phase 4 · the hard thing", name: "One thing done properly", color: "var(--marker)",
+      opens: "Next", note: "Straight after Docker and CI",
       tasks: [
         "<code>@Version</code> optimistic locking on Job and Card",
         "ETag / <code>If-Match</code> on updates → <b>412 on a stale write</b>",
@@ -100,15 +80,22 @@ const ROADMAP = (() => {
       ],
     },
     {
-      id: "p5", tag: "Phase 5 · the pitch", name: "Nobody reads code they can't run",
-      when: "Sat 31 Oct – Sun 1 Nov · weekend", color: "var(--lime)",
-      bar: {s: 19, e: 20, text: "Phase 5"},
+      id: "p5", tag: "Phase 5 · the pitch", name: "Nobody reads code they can't run", color: "var(--lime)",
+      opens: "After 59", after: 59, note: "Session 59 is the README and ship day",
       tasks: [
         "README: problem → constraint → architecture diagram → tradeoffs",
         "<b>Known limitations</b>, named unprompted: LWW clock skew · shared github.io origin · history bloat",
         "Write the 90-second pitch. Record yourself delivering it once",
         "10-min deep dive: salt bug → false-passing 1 MB test → base64 stack overflow",
         "Pin <code>trackhawk</code> and <code>trackhawk-api</code> on your profile",
+      ],
+    },
+    {
+      id: "ps", tag: "Stretch · cut me first", name: "Wire the PWA to the API", color: "var(--mute)",
+      opens: "Last", note: "Only if everything else is done",
+      tasks: [
+        "\"Backend mode\" adapter in <code>core.js</code> (GitHub mode stays)",
+        "Hard stop: if this rabbit-holes past the first evening, abandon it",
       ],
     },
   ];
@@ -120,7 +107,7 @@ const ROADMAP = (() => {
     const rec = TH.S.data.tasks[id] || {id};
     rec.done = !rec.done;
     TH.put("tasks", rec, `trackhawk: roadmap ${rec.done ? "✓" : "✗"} ${id}`);
-    render();
+    const el = document.getElementById("pt-" + id); if (el) el.focus({preventScroll: true});
   }
 
   const allTaskIds = () => {
@@ -131,120 +118,57 @@ const ROADMAP = (() => {
   };
 
   /* ------------------------------------------------------------ render */
-  function render() {
-    /* overall progress */
-    const ids = allTaskIds();
-    const done = ids.filter(isDone).length;
-    $("#rm-fill").style.width = (done / ids.length * 100) + "%";
-    $("#rm-count").textContent = `${done} / ${ids.length} done`;
+  const ico = n => `<svg class="x-i" aria-hidden="true"><use href="#x-i-${n}"/></svg>`;
+  const check = `<span class="x-o">${ico("ok")}</span>`;
 
-    /* score ladder */
+  /* "about 8 Feb": a guess from your own pace, or 5 a week until there is one */
+  function opening(done) {
+    if (done >= OPENS) return "Open now";
+    const pace = RUNWAY.rate(), rate = pace >= .5 ? pace : 5;
+    const when = new Date(Date.now() + (OPENS - done) / rate * 7 * 864e5)
+      .toLocaleDateString("en-GB", {day: "numeric", month: "short"});
+    return `Opens when session ${OPENS} is done, about ${when} at ${pace >= .5 ? "your pace" : "5 sessions a week"}`;
+  }
+
+  function render() {
+    const ids = allTaskIds(), done = ids.filter(isDone).length, sessions = RUNWAY.count();
+    $("#x-pw").textContent = opening(sessions);
+    $("#x-pc").textContent = `${done} / ${ids.length}`;
+    $("#x-pb").style.width = (done / ids.length * 100) + "%";
+    $("#x-pgn").textContent = `${Math.min(OPENS, sessions)} of ${OPENS} sessions`;
+    $("#x-pgb").style.width = Math.min(100, sessions / OPENS * 100) + "%";
+
     $("#ladder").innerHTML = LADDER.map(l => `
       <div class="rung">
         <i style="background:${l.color}"></i>
         <b>${l.score}</b><span>${l.label}</span>
       </div>`).join("");
 
-    /* gantt */
-    let g = `<div></div>`;
-    WEEKS.forEach(w => g += `<div class="wkhead"><b>${w[0]}</b> · ${w[1]}</div>`);
-    g += `<div></div>`;
-    DNUM.forEach((d, i) => g += `<div class="dnum${i % 7 > 4 ? " we" : ""}">${d}</div>`);
+    $("#x-psched").innerHTML = PHASES.map(p => `
+      <div class="x-step"><span class="x-tag" style="--x-c:${p.color}">${p.opens}</span>
+        <div><b>${esc(p.name)}</b><small>${esc(p.note)}</small></div></div>`).join("");
 
-    PHASES.forEach(p => {
-      const b = p.bar;
-      const pct = Math.round(100 * p.tasks.filter((_, i) => isDone(`${p.id}-${i}`)).length / p.tasks.length);
-      g += `<div class="lane">${esc(p.name.split(" ").slice(0, 3).join(" "))}</div>`;
-      for (let d = 0; d < 21; d++) {
-        if (d === b.s) {
-          const span = b.e - b.s + 1;
-          const style = b.ghost ? "" : `background:${p.color};`;
-          g += `<div class="gbar ${b.ghost ? "ghost" : ""} ${pct === 100 ? "done" : ""}"
-                     style="${style}grid-column:${2 + d} / span ${span}">
-                  <span>${esc(b.text)}</span><em>${pct}%</em>
-                </div>`;
-          d = b.e;
-        } else {
-          g += `<div class="slot${d % 7 > 4 ? " we" : ""}${d % 7 === 0 ? " w0" : ""}"></div>`;
-        }
-      }
-    });
-    $("#gantt").innerHTML = g;
-
-    /* phones can't fit a 21-column gantt — same data, stacked by week */
-    const WK = [[0, 6], [7, 13], [14, 20]];
-    $("#rm-weeks").innerHTML = WK.map((w, i) => {
-      const inWeek = PHASES.filter(p => p.bar.s <= w[1] && p.bar.e >= w[0]);
-      const ids = inWeek.flatMap(p => p.tasks.map((_, j) => `${p.id}-${j}`));
-      const n = ids.filter(isDone).length;
-      return `
-        <div class="rmw">
-          <div class="rmw-top">
-            <b>${WEEKS[i][0]}</b>
-            <span>${WEEKS[i][1]} · ${n}/${ids.length}</span>
-          </div>
-          <div class="rmw-bars">
-            ${inWeek.map(p => {
-              const d = p.tasks.filter((_, j) => isDone(`${p.id}-${j}`)).length;
-              const pct = Math.round(100 * d / p.tasks.length);
-              return `<div class="rmw-bar ${p.ghost ? "ghost" : ""}">
-                        <i style="background:${p.color}"></i>${esc(p.bar.text)}
-                        <em>${pct}%</em>
-                      </div>`;
-            }).join("")}
-          </div>
-        </div>`;
-    }).join("");
-
-    $("#miles").innerHTML = MILES.map(m => `
-      <div class="mile" style="background:${m.color}">
-        <b>${m.when}</b><span>${m.what}</span>
-      </div>`).join("");
-
-    /* phase cards with real checkboxes */
-    $("#phases").innerHTML = PHASES.map(p => {
+    $("#x-phs").innerHTML = PHASES.map(p => {
       const n = p.tasks.filter((_, i) => isDone(`${p.id}-${i}`)).length;
-      const complete = n === p.tasks.length;
+      const when = !p.after ? p.note : sessions >= p.after ? "Open now" : `Opens after session ${p.after}`;
       return `
-        <section class="phase ${p.ghost ? "is-ghost" : ""} ${complete ? "is-done" : ""}"
-                 style="border-top-color:${p.color}">
-          <div class="ph-top">
-            <span class="ph-tag" style="color:${p.color}">${esc(p.tag)}</span>
-            <span class="ph-n">${n}/${p.tasks.length}</span>
-          </div>
-          <h3>${esc(p.name)}</h3>
-          <p class="ph-when">${esc(p.when)}</p>
-          <ul class="checks">
-            ${p.tasks.map((t, i) => {
-              const id = `${p.id}-${i}`;
-              return `<li class="${isDone(id) ? "on" : ""}" data-task="${id}">
-                        <span class="box"></span><span class="txt">${t}</span>
-                      </li>`;
-            }).join("")}
-          </ul>
+        <section class="x-card" style="--x-c:${p.color}">
+          <div class="x-top"><span>${esc(p.tag)}</span><span>${n} of ${p.tasks.length}</span></div>
+          <h3>${esc(p.name)}</h3><p>${esc(when)}</p>
+          ${p.tasks.map((t, i) => {
+            const id = `${p.id}-${i}`;
+            return `<button class="x-ln" id="pt-${id}" data-task="${id}" aria-pressed="${isDone(id)}">${check}<b>${t}</b></button>`;
+          }).join("")}
         </section>`;
     }).join("");
 
-    /* five applications a week */
-    $("#apps").innerHTML = [1, 2, 3, 4, 5].map(() => "").length ? [1, 2, 3].map(w => {
-      const sent = [1, 2, 3, 4, 5].filter(a => isDone(`app-w${w}-${a}`)).length;
-      return `
-        <div class="week">
-          <span class="wk">Week ${w}</span>
-          <div class="dots">
-            ${[1, 2, 3, 4, 5].map(a => {
-              const id = `app-w${w}-${a}`;
-              return `<button class="dot ${isDone(id) ? "on" : ""}" data-task="${id}"
-                              aria-label="Application ${a}, week ${w}"></button>`;
-            }).join("")}
-          </div>
-          <span class="wk-n">${sent}/5 sent</span>
-        </div>`;
-    }).join("") : "";
+    $("#x-pa").innerHTML = [1, 2, 3].map(w => `
+      <div class="x-dw"><span>Week ${w}</span>${[1, 2, 3, 4, 5].map(a => {
+        const id = `app-w${w}-${a}`;
+        return `<button id="pt-${id}" data-task="${id}" aria-pressed="${isDone(id)}" aria-label="Week ${w}, application ${a}">${check}</button>`;
+      }).join("")}</div>`).join("");
 
-    /* one handler for every checkbox on the page */
-    $$("#view-project [data-task]").forEach(el =>
-      el.onclick = () => toggle(el.dataset.task));
+    $$("#view-project [data-task]").forEach(el => el.onclick = () => toggle(el.dataset.task));
   }
 
   return {render};

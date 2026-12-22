@@ -42,8 +42,11 @@ const UI = (() => {
     $("#gate").classList.add("is-hidden");
     $("#app").classList.remove("is-hidden");
     JOBS.seedSnippets();
+    RUNWAY.reset();
+    TODAY.reset();
     JOBS.render();
     CARDS.render();
+    go("runway", "today");
     TH.startSync(10);
     badge("ok", TH.S.mode === "github" ? "synced" : "local");
   }
@@ -96,24 +99,69 @@ const UI = (() => {
   };
 
   /* -------------------------------------------------------------- chrome */
-  $("#tabs").onclick = e => {
-    const t = e.target.closest(".tab"); if (!t) return;
-    const v = t.dataset.view;
-    $$(".tab").forEach(x => x.classList.toggle("is-active", x === t));
-    ["jobs", "cards", "project", "runway", "playbook"].forEach(name =>
-      $("#view-" + name).classList.toggle("is-hidden", name !== v));
-    if (v === "cards") CARDS.render();
-    if (v === "project") ROADMAP.render();
-    if (v === "runway") RUNWAY.render();
-    if (v === "playbook") Playbook.refresh();
+  const at = {view: "runway", jobs: "board", study: "today"};   // where you are
+
+  /* navy or neon, chosen in Settings and kept per device; "fit" picks by tab */
+  const FIT = {runway: "navy", read: "navy", jobs: "neon", project: "neon"}, LOOK = "trackhawk.look";
+  function look() {
+    let pick = "fit";
+    try { pick = localStorage.getItem(LOOK) || "fit"; } catch (e) {}
+    document.documentElement.dataset.look = pick === "fit" ? FIT[at.view] : pick;
+    $$("#x-look button").forEach(b => b.setAttribute("aria-pressed", b.dataset.look === pick));
+  }
+  $("#x-look").onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    try { localStorage.setItem(LOOK, b.dataset.look); } catch (err) {}
+    look(); redraw();
   };
 
-  $("#subtabs").onclick = e => {
-    const t = e.target.closest(".subtab"); if (!t) return;
-    $$(".subtab").forEach(x => x.classList.toggle("is-active", x === t));
-    ["board", "insights", "library"].forEach(s =>
-      $("#sub-" + s).classList.toggle("is-hidden", s !== t.dataset.sub));
+  /* redraw whatever is on screen, keeping the keyboard focus where it was */
+  function redraw() {
+    const id = document.activeElement && document.activeElement.id;
+    if (at.view === "jobs") JOBS.render();
+    if (at.view === "project") ROADMAP.render();
+    if (at.view === "read") READ.render();
+    if (at.view === "runway") at.study === "cards" ? CARDS.render() : RUNWAY.render();
+    if (id && document.activeElement.id !== id) { const el = document.getElementById(id); if (el) el.focus({preventScroll: true}); }
+  }
+
+  /* go("runway", "dash"), go("jobs", "playbook"), go("read") */
+  function go(view, sub) {
+    at.view = view;
+    if (sub) at[view === "jobs" ? "jobs" : "study"] = sub;
+    look();
+    READ.close();
+    $$("#tabs .tab").forEach(x => x.classList.toggle("is-active", x.dataset.view === view));
+    ["jobs", "project", "runway", "read"].forEach(v => $("#view-" + v).classList.toggle("is-hidden", v !== view));
+
+    $$("#subtabs .subtab").forEach(x => x.classList.toggle("is-active", x.dataset.sub === at.jobs));
+    ["board", "insights", "library", "playbook"].forEach(s => $("#sub-" + s).classList.toggle("is-hidden", s !== at.jobs));
+    ["#search", "#add-job"].forEach(s => $(s).classList.toggle("is-hidden", at.jobs === "playbook"));
+
+    $$("#studytabs .subtab").forEach(x => x.classList.toggle("is-active", x.dataset.sub === at.study));
+    /* hidden whenever it is off screen: the flashcard shortcuts check this */
+    $("#view-cards").classList.toggle("is-hidden", view !== "runway" || at.study !== "cards");
+    $("#study-live").classList.toggle("is-hidden", at.study === "cards");
+    $("#x-today").classList.toggle("is-hidden", at.study !== "today");
+    $("#x-dash").classList.toggle("is-hidden", at.study !== "dash");
+
+    if (view === "jobs") at.jobs === "playbook" ? Playbook.refresh() : JOBS.render();
+    if (view === "project") ROADMAP.render();
+    if (view === "read") READ.show();
+    if (view === "runway") at.study === "cards" ? CARDS.render() : RUNWAY.show(at.study);
+  }
+
+  $("#tabs").onclick = e => {
+    const t = e.target.closest(".tab"); if (!t) return;
+    go(t.dataset.view); scrollTo(0, 0);
   };
+  $("#subtabs").onclick = e => { const t = e.target.closest(".subtab"); if (t) go("jobs", t.dataset.sub); };
+  $("#studytabs").onclick = e => { const t = e.target.closest(".subtab"); if (t) go("runway", t.dataset.sub); };
+  /* links between tabs: data-go="view" or "view:sub" */
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-go]"); if (!b) return;
+    go(...b.dataset.go.split(":")); scrollTo(0, 0);
+  });
 
   $("#btn-lock").onclick = () => { TH.stopSync(); TH.lock(); showGate(); };
 
@@ -167,10 +215,7 @@ const UI = (() => {
     if (evt === "error") badge("bad", "offline");
     if (evt === "change" || evt === "saved") {
       if (!$("#app").classList.contains("is-hidden")) {
-        JOBS.render();
-        if (!$("#view-cards").classList.contains("is-hidden")) CARDS.render();
-        if (!$("#view-project").classList.contains("is-hidden")) ROADMAP.render();
-        if (!$("#view-runway").classList.contains("is-hidden")) RUNWAY.render();
+        redraw();
       }
     }
   });
@@ -190,6 +235,8 @@ const UI = (() => {
   /* ---------------------------------------------------------------- boot */
   JOBS.init();
   CARDS.init();
+  READ.init();
+  TODAY.init();
 
   /* Playbook: job-hunt cadence + setup checklist. State rides in prefs.playbook
      (same pattern as prefs.runway), so no new vault map is needed. Runway hook
@@ -199,17 +246,8 @@ const UI = (() => {
     mount: $("#playbookMount"),
     loadState: () => { try { return (TH.S.data.prefs || {}).playbook; } catch (e) { return undefined; } },
     saveState: (s) => { s.id = "playbook"; TH.put("prefs", s, "trackhawk: playbook"); },
-    getWeeklyApps: () => {
-      try {
-        const j = TH.S.data.jobs || {}, now = Date.now(); let n = 0;
-        for (const id in j) {
-          const rec = j[id]; if (!rec || rec.del || !rec.applied) continue;
-          const days = (now - new Date(rec.applied).getTime()) / 864e5;
-          if (days >= 0 && days <= 7) n++;
-        }
-        return n;
-      } catch (e) { return 0; }
-    }
+    /* same count as the Applied card on Study: this week, Monday to Sunday */
+    getWeeklyApps: () => { try { return RUNWAY.appsThisWeek(); } catch (e) { return 0; } }
   });
 
   showGate();

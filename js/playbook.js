@@ -105,11 +105,24 @@
   }
 
   /* ---- cadence status -------------------------------------------------- */
+  // Whole calendar days, so "due today" means the same on Study and here.
+  function daysLeft(c) {
+    var last = state.last[c.id] || 0;
+    if (last === 0) return 0;
+    var due = new Date(last); due.setHours(0, 0, 0, 0); due.setDate(due.getDate() + c.every);
+    return Math.round((due - new Date().setHours(0, 0, 0, 0)) / DAY);
+  }
+
+  function signal() {
+    var set = SETUP.filter(function (s) { return state.done[s.id]; }).length;
+    var green = CADENCE.filter(function (c) { return cadStatus(c).cls === 'green'; }).length;
+    return Math.round((set / SETUP.length * 0.6 + green / CADENCE.length * 0.4) * 100);
+  }
+
   function cadStatus(c) {
     var last = state.last[c.id] || 0;
     // last===0 means never done -> treat as due now
-    var due = last === 0 ? Date.now() : last + c.every * DAY;
-    var diff = Math.ceil((due - Date.now()) / DAY);
+    var diff = daysLeft(c);
     if (last === 0) return { cls: 'red', card: 'overdue', txt: 'Do first' };
     if (diff < 0)  return { cls: 'red', card: 'overdue', txt: 'Overdue \u00b7 ' + (-diff) + 'd' };
     if (diff <= 1) return { cls: 'amber', card: 'due', txt: diff === 0 ? 'Due today' : 'Due in 1d' };
@@ -127,9 +140,8 @@
     var v = weeklyApps();
 
     var sDone = SETUP.filter(function (s) { return state.done[s.id]; }).length;
-    var hGreen = CADENCE.filter(function (c) { return cadStatus(c).cls === 'green'; }).length;
     var hOver  = CADENCE.filter(function (c) { return cadStatus(c).cls === 'red'; }).length;
-    var sig = Math.round((sDone / SETUP.length * 0.6 + hGreen / CADENCE.length * 0.4) * 100);
+    var sig = signal();
     var sigState = sig === 0 ? 'Noise floor' : sig < 30 ? 'Breaking through' : sig < 60 ? 'Getting seen' : sig < 90 ? 'Signal strong' : 'Signal locked \u2726';
 
     var html = '';
@@ -300,7 +312,21 @@
     // recompute against the current date (they drift day-to-day).
     refresh: function () { loadOrSeed(); render(); },
     // Expose state for your vault save routine if you'd rather pull than push.
-    getState: function () { return state; }
+    getState: function () { return state; },
+    // For the Study tab: habits with whole days left, and a way to mark one
+    // (pass a time to put back an earlier mark).
+    habits: function () {
+      loadOrSeed();
+      return CADENCE.map(function (c) {
+        return { id: c.id, title: c.t, every: c.every, left: daysLeft(c), last: state.last[c.id] || 0 };
+      });
+    },
+    mark: function (id, when) {
+      loadOrSeed();
+      state.last[id] = when === undefined ? Date.now() : when;
+      persist();
+    },
+    signal: function () { loadOrSeed(); return signal(); }
   };
 
   global.Playbook = Playbook;

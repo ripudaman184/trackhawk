@@ -401,9 +401,13 @@ const JOBS = (() => {
   }
 
   /* ------------------------------------------------------------- modals */
+  /* reset() leaves hidden fields alone, so without this a new job would keep the
+     id of the one opened before it and overwrite that job on save             */
+  function blank(form) { form.reset(); form.elements.id.value = ""; }
+
   function openJob(job, stage) {
     const f = $("#job-form");
-    f.reset();
+    blank(f);
     $("#job-title").textContent = job ? "Edit job" : "Add a job";
     $("#del-job").classList.toggle("is-hidden", !job);
     $("#job-status").innerHTML = STAGES.map(s => `<option>${s}</option>`).join("");
@@ -414,7 +418,7 @@ const JOBS = (() => {
 
   function openDoc(doc) {
     const f = $("#doc-form");
-    f.reset();
+    blank(f);
     $("#doc-title").textContent = doc ? "Edit document" : "Add document";
     $("#del-doc").classList.toggle("is-hidden", !doc);
     if (doc) ["id", "kind", "title", "body", "tags"].forEach(k => f.elements[k].value = doc[k] || "");
@@ -423,7 +427,7 @@ const JOBS = (() => {
 
   function openSnip(s) {
     const f = $("#snip-form");
-    f.reset();
+    blank(f);
     $("#snip-title").textContent = s ? "Edit line" : "Add a line";
     $("#del-snip").classList.toggle("is-hidden", !s);
     if (s) ["id", "title", "body", "tags"].forEach(k => f.elements[k].value = s[k] || "");
@@ -516,5 +520,5 @@ const JOBS = (() => {
     renderLibrary();
   }
 
-  return {init, render, seedSnippets, STAGES};
+  return {init, render, seedSnippets, STAGES, COLORS, open: openJob};
 })();

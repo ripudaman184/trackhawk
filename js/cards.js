@@ -110,6 +110,7 @@ const CARDS = (() => {
   function openCard(c) {
     const f = $("#card-form");
     f.reset();
+    f.elements.id.value = "";                // reset() skips hidden fields
     $("#card-title").textContent = c ? "Edit card" : "Add a card";
     $("#del-card").classList.toggle("is-hidden", !c);
     if (c) {
